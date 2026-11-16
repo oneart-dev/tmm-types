@@ -66,6 +66,14 @@ export interface ControllersAnalyzerWeekResponse {
   cumulativeHistory?: string;
   cumulativeHistoryGroupBy?: string;
   data?: ServicesTradeSummary[];
+  /** DayStats is sent only on week requests with withStats=true. */
+  dayStats?: Record<string, ServicesAnalyzerStats>;
+  /** Sent only with withStats=true: stat keys whose source this request skipped. */
+  deferred?: string[];
+  /** Sent only with withStats=true: stat key → lowest plan that unlocks it. */
+  locked?: Record<string, ServicesMembership>;
+  /** Sent only with withStats=true. */
+  stats?: ServicesAnalyzerStats;
   /** @example "success" */
   status?: ControllersResponseStatusMessage;
 }
@@ -247,6 +255,12 @@ export interface ControllersApiSuccessControllersFeedNotificationAdminCreateData
 
 export interface ControllersApiSuccessControllersFeedNotificationLikeData {
   data?: ControllersFeedNotificationLikeData;
+  /** @example "success" */
+  status?: ControllersResponseStatusMessage;
+}
+
+export interface ControllersApiSuccessControllersHotCoinsDetailed {
+  data?: ControllersHotCoinsDetailed;
   /** @example "success" */
   status?: ControllersResponseStatusMessage;
 }
@@ -678,6 +692,13 @@ export interface ControllersHotCoins {
   "5M"?: string[];
 }
 
+export interface ControllersHotCoinsDetailed {
+  "15M"?: ServicesTopCoinDetail[];
+  "1H"?: ServicesTopCoinDetail[];
+  "24H"?: ServicesTopCoinDetail[];
+  "5M"?: ServicesTopCoinDetail[];
+}
+
 export interface ControllersHotCoinsResponse {
   data?: ControllersHotCoins;
   /** @example "success" */
@@ -1047,6 +1068,13 @@ export interface ControllersTagsResponse {
 
 export interface ControllersTelegramListResponse {
   data?: ServicesTelegramConnect[];
+  /** @example "success" */
+  status?: ControllersResponseStatusMessage;
+}
+
+export interface ControllersTickersLeanListResponse {
+  data?: string[];
+  info?: Record<string, Record<string, ServicesTickerFiltersLean>>;
   /** @example "success" */
   status?: ControllersResponseStatusMessage;
 }
@@ -1473,6 +1501,11 @@ export interface DtoChatMemory {
 
 export interface DtoChatMessageDTO {
   content?: string;
+  /**
+   * CreatedAt is when the message was stored (RFC3339 UTC).
+   * @example "2026-11-11T14:20:05Z"
+   */
+  created_at?: string;
   /** @example "user" */
   role?: "system" | "user" | "assistant" | "tool";
 }
@@ -1586,6 +1619,17 @@ export interface DtoChatThreadTotals {
 
 export interface DtoChatTurnDTO {
   answer_blocks?: DtoChatAnswerBlock[];
+  /**
+   * CompletedAt is when the answer was finished (RFC3339 UTC): created_at
+   * plus the turn's wall time. Absent while the turn is running.
+   * @example "2026-11-11T14:20:41Z"
+   */
+  completed_at?: string;
+  /**
+   * CreatedAt is when the question was asked (RFC3339 UTC).
+   * @example "2026-11-11T14:20:05Z"
+   */
+  created_at?: string;
   final_answer?: string;
   /** @example "done" */
   status?: "running" | "done" | "failed";
@@ -1616,6 +1660,13 @@ export interface DtoChatUsageResponse {
   cycle_end?: string;
   /** @example false */
   exhausted?: boolean;
+  /**
+   * Lifetime: the plan's allowance is one free question over the
+   * account's lifetime (Novice, active trial), not a monthly budget;
+   * cycle_end is no reset date then.
+   * @example false
+   */
+  lifetime?: boolean;
   /** @example "success" */
   status?: "success";
   /**
@@ -3236,6 +3287,101 @@ export interface ServicesAnalyzerNote {
   user_id?: number;
 }
 
+export interface ServicesAnalyzerStats {
+  active_days?: number;
+  avg_commission?: string;
+  avg_daily_pnl?: string;
+  avg_dip_before_peak_pct?: string;
+  avg_hold_loss_ms?: number;
+  /**
+   * Time. Every hold-time figure is over the same trades: closed, with a
+   * duration.
+   */
+  avg_hold_ms?: number;
+  avg_hold_win_ms?: number;
+  /** Leverage, novice_plus+. */
+  avg_leverage?: string;
+  avg_loss?: string;
+  avg_mae_loss_pct?: string;
+  /**
+   * Trade metrics, trader+: averages and extremes over the trades that
+   * carry the metric (dip before peak: metrics v2 trades only).
+   */
+  avg_mae_pct?: string;
+  avg_mae_pct_balance?: string;
+  avg_mae_win_pct?: string;
+  avg_mfe_pct?: string;
+  avg_position_usd?: string;
+  avg_trade_pct?: string;
+  avg_volume?: string;
+  avg_win?: string;
+  balance_change?: string;
+  balance_drawdown_pct?: string;
+  balance_end?: string;
+  /** Days, from the cumulative series: week and month only (null on day). */
+  best_day?: string;
+  best_trade?: string;
+  best_trade_pct?: string;
+  /** Costs */
+  commission?: string;
+  deposit_start?: string;
+  expectancy?: string;
+  first_trade_at?: number;
+  funding?: string;
+  green_days?: number;
+  gross_loss?: string;
+  gross_profit?: string;
+  last_trade_at?: number;
+  /** Sides */
+  long_count?: number;
+  long_pnl?: string;
+  long_share?: string;
+  long_win_rate?: string;
+  /** Realized drawdown of the cumulative series ($, ≤ 0), novice_plus+. */
+  max_drawdown?: string;
+  max_hold_ms?: number;
+  max_leverage?: string;
+  max_mae_pct?: string;
+  max_mae_pct_balance?: string;
+  max_mfe_pct?: string;
+  max_position_usd?: string;
+  min_hold_ms?: number;
+  net_profit?: string;
+  payoff_ratio?: string;
+  profit_factor?: string;
+  realized_pnl?: string;
+  recovery_factor?: string;
+  /**
+   * Balance series, novice_plus+. Follow the API key filter only (not the
+   * ticker or tag filters); deferred on a request that skips the balance.
+   * deposit_start is the close of the first balance bucket (balances are
+   * tracked hourly), not the balance at the period's first instant.
+   * return_on_deposit_pct is the period's net P&L ÷ deposit_start × 100. It needs the summary and the
+   * balance in one request, so it is deferred on both halves of the
+   * split page load; the client then takes
+   * main.stats.net_profit ÷ balance.stats.deposit_start × 100.
+   */
+  return_on_deposit_pct?: string;
+  short_count?: number;
+  short_pnl?: string;
+  short_win_rate?: string;
+  sum_trade_pct?: string;
+  /** Symbols: day and month only (null on week, whose rows are per day). */
+  symbols_traded?: number;
+  top_symbol?: string;
+  top_symbol_pnl?: string;
+  /** Results */
+  trade_count?: number;
+  trades_per_day?: string;
+  /** Size */
+  volume?: string;
+  win_count?: number;
+  win_rate?: string;
+  worst_day?: string;
+  worst_trade?: string;
+  worst_trade_pct?: string;
+}
+
 export interface ServicesApiKey {
   /**
    * AccountMode is the exchange account mode: unified = Binance futures
@@ -3329,6 +3475,13 @@ export interface ServicesApiKeysListPagination {
   sortDesc?: boolean;
   sort_fields?: string[];
   total?: number;
+  /**
+   * TotalAll counts every non-deleted key of the listed user, frozen and
+   * expired included, whatever the filters. `total` is the filtered count;
+   * the API keys page shows both ("Showing 1 of 8 keys") so a remembered
+   * filter can never make keys look lost.
+   */
+  total_all?: number;
 }
 
 export interface ServicesApiUser {
@@ -5345,10 +5498,10 @@ export enum ServicesTagCategoryScope {
 
 /** @format int32 */
 export enum ServicesTagColumn {
+  TagColumnAny = 0,
   TagColumnEntryReason = 1,
   TagColumnExitReason = 2,
   TagColumnConclusion = 3,
-  TagColumnAny = 0,
   TagCategoryCustomMin = 10,
   TagCategoryCustomMax = 127,
 }
@@ -5522,6 +5675,13 @@ export interface ServicesTickerFilters {
   tickSize?: string;
 }
 
+export interface ServicesTickerFiltersLean {
+  DecimalsMax?: number;
+  /** InstrumentID is omitted when empty, i.e. when symbol == instrument. */
+  InstrumentID?: string;
+  TickSize?: string;
+}
+
 export type ServicesTickersInfo = Record<string, ServicesTickerFilters>;
 
 export interface ServicesTop {
@@ -5538,6 +5698,14 @@ export interface ServicesTop {
   value?: string;
   value_pnl?: string;
   wins?: ServicesTopUserWin[];
+}
+
+export interface ServicesTopCoinDetail {
+  change_pct?: number;
+  exchange_id?: ServicesExchangeID;
+  last_price?: number;
+  sparkline?: number[];
+  symbol?: string;
 }
 
 /** @format int32 */

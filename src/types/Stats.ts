@@ -12,6 +12,7 @@
 import {
   ControllersApiErrorResponse,
   ControllersApiSuccessArrayControllersPublicProfileSitemapEntry,
+  ControllersApiSuccessControllersHotCoinsDetailed,
   ControllersHotCoinsResponse,
   ControllersServerStatsResponse,
 } from "./data-contracts";
@@ -60,6 +61,22 @@ export class Stats<SecurityDataType = unknown> extends HttpClient<SecurityDataTy
   topCoinsList = (params: RequestParams = {}) =>
     this.request<ControllersHotCoinsResponse, string | ControllersApiErrorResponse>({
       path: `/stats/top-coins`,
+      method: "GET",
+      type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Same ranking as /stats/top-coins, plus the price context the public grid renders: the signed percentage move over that period, the last traded price, and an evenly spaced close-price sparkline for the same window. A ranked symbol whose book we do not ingest still appears, with `sparkline: []`, `change_pct: 0` and `exchange_id: 0` — the ranking counts trades our users opened anywhere, the chart only exists for the books we stream.
+   *
+   * @tags Stats
+   * @name TopCoinsDetailedList
+   * @summary Get Hot Coins With Price Context
+   * @request GET:/stats/top-coins/detailed
+   */
+  topCoinsDetailedList = (params: RequestParams = {}) =>
+    this.request<ControllersApiSuccessControllersHotCoinsDetailed, string | ControllersApiErrorResponse>({
+      path: `/stats/top-coins/detailed`,
       method: "GET",
       type: ContentType.Json,
       format: "json",

@@ -22,6 +22,13 @@ export class Stats extends HttpClient {
             format: "json",
             ...params,
         });
+        this.topCoinsDetailedList = (params = {}) => this.request({
+            path: `/stats/top-coins/detailed`,
+            method: "GET",
+            type: ContentType.Json,
+            format: "json",
+            ...params,
+        });
     }
 }
 //# sourceMappingURL=Stats.js.map

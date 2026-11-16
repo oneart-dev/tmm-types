@@ -47,6 +47,10 @@ export interface ControllersAnalyzerWeekResponse {
     cumulativeHistory?: string;
     cumulativeHistoryGroupBy?: string;
     data?: ServicesTradeSummary[];
+    dayStats?: Record<string, ServicesAnalyzerStats>;
+    deferred?: string[];
+    locked?: Record<string, ServicesMembership>;
+    stats?: ServicesAnalyzerStats;
     status?: ControllersResponseStatusMessage;
 }
 export interface ControllersApiErrorResponse {
@@ -167,6 +171,10 @@ export interface ControllersApiSuccessControllersFeedNotificationAdminCreateData
 }
 export interface ControllersApiSuccessControllersFeedNotificationLikeData {
     data?: ControllersFeedNotificationLikeData;
+    status?: ControllersResponseStatusMessage;
+}
+export interface ControllersApiSuccessControllersHotCoinsDetailed {
+    data?: ControllersHotCoinsDetailed;
     status?: ControllersResponseStatusMessage;
 }
 export interface ControllersApiSuccessControllersOauthAuthorizeContext {
@@ -451,6 +459,12 @@ export interface ControllersHotCoins {
     "24H"?: string[];
     "5M"?: string[];
 }
+export interface ControllersHotCoinsDetailed {
+    "15M"?: ServicesTopCoinDetail[];
+    "1H"?: ServicesTopCoinDetail[];
+    "24H"?: ServicesTopCoinDetail[];
+    "5M"?: ServicesTopCoinDetail[];
+}
 export interface ControllersHotCoinsResponse {
     data?: ControllersHotCoins;
     status?: ControllersResponseStatusMessage;
@@ -667,6 +681,11 @@ export interface ControllersTelegramListResponse {
     data?: ServicesTelegramConnect[];
     status?: ControllersResponseStatusMessage;
 }
+export interface ControllersTickersLeanListResponse {
+    data?: string[];
+    info?: Record<string, Record<string, ServicesTickerFiltersLean>>;
+    status?: ControllersResponseStatusMessage;
+}
 export interface ControllersTickersListResponse {
     data?: string[];
     info?: Record<string, ServicesTickersInfo>;
@@ -850,6 +869,7 @@ export interface DtoChatMemory {
 }
 export interface DtoChatMessageDTO {
     content?: string;
+    created_at?: string;
     role?: "system" | "user" | "assistant" | "tool";
 }
 export interface DtoChatNotAvailableResponse {
@@ -901,6 +921,8 @@ export interface DtoChatThreadTotals {
 }
 export interface DtoChatTurnDTO {
     answer_blocks?: DtoChatAnswerBlock[];
+    completed_at?: string;
+    created_at?: string;
     final_answer?: string;
     status?: "running" | "done" | "failed";
     totals?: DtoChatTurnTotals;
@@ -918,6 +940,7 @@ export interface DtoChatTurnTotals {
 export interface DtoChatUsageResponse {
     cycle_end?: string;
     exhausted?: boolean;
+    lifetime?: boolean;
     status?: "success";
     usage_percent?: number;
 }
@@ -1525,6 +1548,74 @@ export interface ServicesAnalyzerNote {
     updated_at?: string;
     user_id?: number;
 }
+export interface ServicesAnalyzerStats {
+    active_days?: number;
+    avg_commission?: string;
+    avg_daily_pnl?: string;
+    avg_dip_before_peak_pct?: string;
+    avg_hold_loss_ms?: number;
+    avg_hold_ms?: number;
+    avg_hold_win_ms?: number;
+    avg_leverage?: string;
+    avg_loss?: string;
+    avg_mae_loss_pct?: string;
+    avg_mae_pct?: string;
+    avg_mae_pct_balance?: string;
+    avg_mae_win_pct?: string;
+    avg_mfe_pct?: string;
+    avg_position_usd?: string;
+    avg_trade_pct?: string;
+    avg_volume?: string;
+    avg_win?: string;
+    balance_change?: string;
+    balance_drawdown_pct?: string;
+    balance_end?: string;
+    best_day?: string;
+    best_trade?: string;
+    best_trade_pct?: string;
+    commission?: string;
+    deposit_start?: string;
+    expectancy?: string;
+    first_trade_at?: number;
+    funding?: string;
+    green_days?: number;
+    gross_loss?: string;
+    gross_profit?: string;
+    last_trade_at?: number;
+    long_count?: number;
+    long_pnl?: string;
+    long_share?: string;
+    long_win_rate?: string;
+    max_drawdown?: string;
+    max_hold_ms?: number;
+    max_leverage?: string;
+    max_mae_pct?: string;
+    max_mae_pct_balance?: string;
+    max_mfe_pct?: string;
+    max_position_usd?: string;
+    min_hold_ms?: number;
+    net_profit?: string;
+    payoff_ratio?: string;
+    profit_factor?: string;
+    realized_pnl?: string;
+    recovery_factor?: string;
+    return_on_deposit_pct?: string;
+    short_count?: number;
+    short_pnl?: string;
+    short_win_rate?: string;
+    sum_trade_pct?: string;
+    symbols_traded?: number;
+    top_symbol?: string;
+    top_symbol_pnl?: string;
+    trade_count?: number;
+    trades_per_day?: string;
+    volume?: string;
+    win_count?: number;
+    win_rate?: string;
+    worst_day?: string;
+    worst_trade?: string;
+    worst_trade_pct?: string;
+}
 export interface ServicesApiKey {
     account_mode?: ServicesApiKeyAccountMode;
     color?: string;
@@ -1584,6 +1675,7 @@ export interface ServicesApiKeysListPagination {
     sortDesc?: boolean;
     sort_fields?: string[];
     total?: number;
+    total_all?: number;
 }
 export interface ServicesApiUser {
     api_key?: string;
@@ -2987,10 +3079,10 @@ export declare enum ServicesTagCategoryScope {
     TagCategoryScopeNote = 2
 }
 export declare enum ServicesTagColumn {
+    TagColumnAny = 0,
     TagColumnEntryReason = 1,
     TagColumnExitReason = 2,
     TagColumnConclusion = 3,
-    TagColumnAny = 0,
     TagCategoryCustomMin = 10,
     TagCategoryCustomMax = 127
 }
@@ -3124,6 +3216,11 @@ export interface ServicesTickerFilters {
     symbol?: string;
     tickSize?: string;
 }
+export interface ServicesTickerFiltersLean {
+    DecimalsMax?: number;
+    InstrumentID?: string;
+    TickSize?: string;
+}
 export type ServicesTickersInfo = Record<string, ServicesTickerFilters>;
 export interface ServicesTop {
     change?: number;
@@ -3139,6 +3236,13 @@ export interface ServicesTop {
     value?: string;
     value_pnl?: string;
     wins?: ServicesTopUserWin[];
+}
+export interface ServicesTopCoinDetail {
+    change_pct?: number;
+    exchange_id?: ServicesExchangeID;
+    last_price?: number;
+    sparkline?: number[];
+    symbol?: string;
 }
 export declare enum ServicesTopLeague {
     TopLeagueMoon = 1,

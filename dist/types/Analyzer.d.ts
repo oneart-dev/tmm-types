@@ -5,6 +5,7 @@ export declare class Analyzer<SecurityDataType = unknown> extends HttpClient<Sec
         skipData?: boolean;
         skipBalance?: boolean;
         skipCumulative?: boolean;
+        withStats?: boolean;
         type?: string;
         addedToLoser?: "1" | "0";
         api_key_id?: number[];

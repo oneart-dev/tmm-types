@@ -222,7 +222,7 @@ export class Chat<SecurityDataType = unknown> extends HttpClient<SecurityDataTyp
       ...params,
     });
   /**
-   * @description Returns the caller's monthly chat budget consumption as a coarse percent (0..100) plus an exhausted flag and the calendar-month UTC reset timestamp. Token counts, dollar amounts, and model identifiers are intentionally not exposed. Tiers without chat access (Trial / Novice / Novice+) get a 403 with code=chat_not_available.
+   * @description Returns the caller's monthly chat budget consumption as a coarse percent (0..100) plus an exhausted flag and the calendar-month UTC reset timestamp. Token counts, dollar amounts, and model identifiers are intentionally not exposed. lifetime=true: the allowance is one free question over the account's lifetime (Novice, active trial). Only an account with no known plan gets a 403 with code=chat_not_available.
    *
    * @tags chat
    * @name UsageList

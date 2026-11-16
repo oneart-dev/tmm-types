@@ -107,6 +107,16 @@ export class ApiKey<SecurityDataType = unknown> extends HttpClient<SecurityDataT
       frozen?: boolean;
       name?: string;
       not_frozen?: boolean;
+      /**
+       * State matches the row states the page shows: connected, syncing,
+       * error, disconnected, expired, frozen (any of them). See ApiKeyStateOf.
+       */
+      state?: ("connected" | "syncing" | "error" | "disconnected" | "expired" | "frozen")[];
+      /**
+       * WebsocketStatus (legacy name) matches the stored key status
+       * (`api_keys.enabled`), not the websocket. Kept for old links; the page
+       * filters by State.
+       */
       websocket_status?: (0 | 1 | 2 | 3 | 4)[];
       /**
        * @min 1

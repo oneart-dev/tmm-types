@@ -18,6 +18,15 @@ export class Exchanges extends HttpClient {
             format: "json",
             ...params,
         });
+        this.tickersLeanList = (query, params = {}) => this.request({
+            path: `/exchanges/tickers/lean`,
+            method: "GET",
+            query: query,
+            secure: true,
+            type: ContentType.Json,
+            format: "json",
+            ...params,
+        });
     }
 }
 //# sourceMappingURL=Exchanges.js.map

@@ -27,7 +27,7 @@ import { ContentType, HttpClient, RequestParams } from "./http-client";
 
 export class Analyzer<SecurityDataType = unknown> extends HttpClient<SecurityDataType> {
   /**
-   * @description Provides a detailed trading summary for a specific week, day, or month. Cumulative profit history is included for every account, regardless of membership. Balance history is premium-only. Use the 'skipData', 'skipBalance' and 'skipCumulative' parameters to exclude trade data, balance history or cumulative profit history for a faster response.
+   * @description Provides a detailed trading summary for a specific week, day, or month. Cumulative profit history is included for every account, regardless of membership. Balance history is premium-only. Use the 'skipData', 'skipBalance' and 'skipCumulative' parameters to exclude trade data, balance history or cumulative profit history for a faster response. With withStats=true the response adds `stats` (every summary figure of the period, computed from the series the request loads), `locked` (stat key → lowest plan that unlocks it) and `deferred` (stat keys a skipped source would have fed). A null stat is in `locked`, in `deferred`, or neither (no data). Without withStats the request and response shape are unchanged; `balanceGain`, `duration_win`, `duration_loss`, `realized_pnl` and `profit_deposit` are now filled (they were always "0"). Split load (balance off the critical path): main request skipBalance=true&withStats=true, balance request skipData=true&skipCumulative=true&withStats=true; take each key in the main response's `deferred` from the balance response's `stats`, except return_on_deposit_pct, which is deferred on both: compute it as main.stats.net_profit / balance.stats.deposit_start × 100. A request with no skip flags returns return_on_deposit_pct itself. deposit_start is the close of the first balance bucket (balances are tracked hourly), not the balance at the period's first instant; return_on_deposit_pct and balance_drawdown_pct rest on it. Week requests with withStats=true also return `dayStats`: {"YYYY-MM-DD": stats} per local day, same keys and same `locked` / `deferred` as the week, merged across the two split requests the same way (per day: return_on_deposit_pct = main.dayStats[d].net_profit / balance.dayStats[d].deposit_start × 100). Always null in a day: the symbol keys, best_day, worst_day, green_days, active_days, avg_daily_pnl, trades_per_day, max_drawdown and recovery_factor (the week's cumulative series is hourly, a day request's is by minute). A day's balance figures come from the week's balance buckets; the day page stays the reference for a single day.
    *
    * @tags analyzer
    * @name AnalyzerList
@@ -43,6 +43,8 @@ export class Analyzer<SecurityDataType = unknown> extends HttpClient<SecurityDat
       skipBalance?: boolean;
       /** Pass true to skip cumulative profit history */
       skipCumulative?: boolean;
+      /** Pass true to add stats, locked and deferred */
+      withStats?: boolean;
       /** Filter: Type: week, day, month */
       type?: string;
       /**

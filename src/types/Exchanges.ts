@@ -12,8 +12,10 @@
 import {
   ControllersApiErrorResponse,
   ControllersExchangesListResponse,
+  ControllersTickersLeanListResponse,
   ControllersTickersListResponse,
   ControllersUnauthorizedResponse,
+  ServicesValidationErrorResponse,
 } from "./data-contracts";
 import { ContentType, HttpClient, RequestParams } from "./http-client";
 
@@ -52,6 +54,34 @@ export class Exchanges<SecurityDataType = unknown> extends HttpClient<SecurityDa
     >({
       path: `/exchanges/tickers`,
       method: "GET",
+      secure: true,
+      type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Same symbol list as GET /exchanges/tickers, with each `info` row cut to TickSize, DecimalsMax and InstrumentID (omitted when the symbol is the instrument id). Row keys match the full endpoint's.
+   *
+   * @tags exchange
+   * @name TickersLeanList
+   * @summary Get Tickers List (lean)
+   * @request GET:/exchanges/tickers/lean
+   * @secure
+   */
+  tickersLeanList = (
+    query?: {
+      /** Read the tickers of this user's keys instead of the caller's; needs read access to that user */
+      user_id?: number;
+    },
+    params: RequestParams = {},
+  ) =>
+    this.request<
+      ControllersTickersLeanListResponse,
+      ServicesValidationErrorResponse | ControllersUnauthorizedResponse | string | ControllersApiErrorResponse
+    >({
+      path: `/exchanges/tickers/lean`,
+      method: "GET",
+      query: query,
       secure: true,
       type: ContentType.Json,
       format: "json",
