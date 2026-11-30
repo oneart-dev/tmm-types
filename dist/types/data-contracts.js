@@ -433,6 +433,7 @@ export var ServicesTradeDurationType;
     ServicesTradeDurationType["TradeDurationTypeYesterday"] = "yesterday";
     ServicesTradeDurationType["TradeDurationTypePast1W"] = "past1w";
     ServicesTradeDurationType["TradeDurationTypePast1M"] = "past1m";
+    ServicesTradeDurationType["TradeDurationTypePast1Y"] = "past1y";
     ServicesTradeDurationType["TradeDurationType1W"] = "1w";
     ServicesTradeDurationType["TradeDurationType1M"] = "1m";
     ServicesTradeDurationType["TradeDurationType7D"] = "7d";

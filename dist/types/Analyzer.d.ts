@@ -28,7 +28,7 @@ export declare class Analyzer<SecurityDataType = unknown> extends HttpClient<Sec
         daysOfWeek?: number[];
         dipBeforePeakBetween?: string;
         durationBetween?: string;
-        durationType?: "today" | "yesterday" | "past1w" | "past1m" | "1w" | "1m" | "7d" | "14d" | "30d" | "60d" | "90d" | "180d" | "365d" | "ytd";
+        durationType?: "today" | "yesterday" | "past1w" | "past1m" | "past1y" | "1w" | "1m" | "7d" | "14d" | "30d" | "60d" | "90d" | "180d" | "365d" | "ytd";
         entryLegsBetween?: string;
         entryValueBetween?: string;
         exitLegsBetween?: string;

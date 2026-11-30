@@ -25,6 +25,7 @@ import {
   ControllersLoginSuccessResponse,
   ControllersPublicProfileResponse,
   ControllersPublicProfileStatsResponse,
+  ControllersPublicProfileTradesResponse,
   ControllersReferralSummaryResponse,
   ControllersTopTradersSuccessResponse,
   ControllersUnauthorizedResponse,
@@ -40,7 +41,6 @@ import {
   DtoUserUpdateForm,
   ServicesGuideProgress,
   ServicesPublicProfileLayoutChunk,
-  ServicesTradesListPagination,
   ServicesValidationErrorResponse,
 } from "./data-contracts";
 import { ContentType, HttpClient, RequestParams } from "./http-client";
@@ -254,7 +254,7 @@ export class Users<SecurityDataType = unknown> extends HttpClient<SecurityDataTy
       ...params,
     });
   /**
-   * @description Generates performance statistics for the current user's potential public profile. Works even if the profile is currently disabled.
+   * @description Generates performance statistics for the current user's potential public profile. Works even if the profile is currently disabled. start_at_date previews an unsaved hide-before date for this response only. 404 when the user has no public profile yet (GET /users/my-public-profile creates it).
    *
    * @tags users
    * @name PublicStatsList
@@ -262,10 +262,73 @@ export class Users<SecurityDataType = unknown> extends HttpClient<SecurityDataTy
    * @request GET:/users/public/stats
    * @secure
    */
-  publicStatsList = (params: RequestParams = {}) =>
-    this.request<ControllersPublicProfileStatsResponse, any>({
+  publicStatsList = (
+    query?: {
+      /** Period: today, 1w (this week), 1m (this month), 30d, 90d, ytd (year to date), past1y (previous calendar year). Absent or any other value: all time. */
+      durationType?: "today" | "1w" | "1m" | "30d" | "90d" | "ytd" | "past1y";
+      /** Preview: hide-before date (YYYY-MM-DD, the owner's timezone) to use instead of the saved one; empty = no cutoff. Absent, malformed or in the future: the saved date. */
+      start_at_date?: string;
+    },
+    params: RequestParams = {},
+  ) =>
+    this.request<ControllersPublicProfileStatsResponse, ControllersUnauthorizedResponse | ControllersApiErrorResponse>({
       path: `/users/public/stats`,
       method: "GET",
+      query: query,
+      secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Returns the authenticated user's own public trade list exactly as visitors of GET /users/public/{url}/trades would see it: same filters, masking and page size. Works whatever the profile status, so the owner can preview a disabled profile. show_trades, show_trades_interval, hide_trades_extra, show_pnl and start_at_date preview unsaved settings: each replaces the saved value for this response only. 404 when the user has no public profile yet (GET /users/my-public-profile creates it); 423 when the profile (or the show_trades sent) does not show trades.
+   *
+   * @tags users
+   * @name PublicTradesList
+   * @summary Preview own public trade list
+   * @request GET:/users/public/trades
+   * @secure
+   */
+  publicTradesList = (
+    query?: {
+      /**
+       * Page number
+       * @default 1
+       */
+      page?: number;
+      /**
+       * Limit per page
+       * @min 1
+       * @max 300
+       * @default 20
+       */
+      itemsPerPage?: number;
+      /**
+       * Ticker search: trades whose symbol contains this text, case-insensitive. Characters outside letters, digits and - : _ / . are ignored; at most 32 are used. Empty: no filter.
+       * @maxLength 256
+       */
+      symbol?: string;
+      /** Statistics period, same values as the stats endpoint: today, 1w, 1m, 30d, 90d, ytd, past1y. Keeps the trades closed in the period (UTC) and, while the period reaches the present, the open ones. Narrows the list inside what the profile shows. Absent or any other value: no period filter. */
+      durationType?: "today" | "1w" | "1m" | "30d" | "90d" | "ytd" | "past1y";
+      /** Preview: trade list setting to use instead of the saved one. 0 hidden (423), 1 all, 2 closed only, 3 open only. Absent or any other value: the saved setting. */
+      show_trades?: 0 | 1 | 2 | 3;
+      /** Preview: visible period in days to use instead of the saved one; 0 = no limit. Absent or any other value: the saved setting. */
+      show_trades_interval?: 0 | 1 | 7 | 30 | 90;
+      /** Preview: 1 hides tags, notes, images, conclusions, the video link and the exit reason, 0 shows them, instead of the saved setting. Absent or any other value: the saved setting. */
+      hide_trades_extra?: 0 | 1;
+      /** Preview: 1 shows money figures, 0 masks them, instead of the saved setting. Absent or any other value: the saved setting. */
+      show_pnl?: 0 | 1;
+      /** Preview: hide-before date (YYYY-MM-DD, the owner's timezone) to use instead of the saved one; empty = no cutoff. Absent, malformed or in the future: the saved date. */
+      start_at_date?: string;
+    },
+    params: RequestParams = {},
+  ) =>
+    this.request<
+      ControllersPublicProfileTradesResponse,
+      ControllersUnauthorizedResponse | ControllersApiErrorResponse | ControllersApiWarningResponse
+    >({
+      path: `/users/public/trades`,
+      method: "GET",
+      query: query,
       secure: true,
       format: "json",
       ...params,
@@ -296,8 +359,8 @@ export class Users<SecurityDataType = unknown> extends HttpClient<SecurityDataTy
   publicStatsDetail = (
     url: string,
     query?: {
-      /** Timeframe filter: today, 1w, 30d, 90d */
-      durationType?: string;
+      /** Period: today, 1w (this week), 1m (this month), 30d, 90d, ytd (year to date), past1y (previous calendar year). Absent or any other value: all time. */
+      durationType?: "today" | "1w" | "1m" | "30d" | "90d" | "ytd" | "past1y";
     },
     params: RequestParams = {},
   ) =>
@@ -309,7 +372,7 @@ export class Users<SecurityDataType = unknown> extends HttpClient<SecurityDataTy
       ...params,
     });
   /**
-   * @description Retrieves a paginated list of shared trades for a specific public profile.
+   * @description Retrieves a paginated list of shared trades for a specific public profile, optionally narrowed by a ticker search (symbol) and a statistics period (durationType).
    *
    * @tags users
    * @name PublicTradesDetail
@@ -331,10 +394,17 @@ export class Users<SecurityDataType = unknown> extends HttpClient<SecurityDataTy
        * @default 20
        */
       itemsPerPage?: number;
+      /**
+       * Ticker search: trades whose symbol contains this text, case-insensitive. Characters outside letters, digits and - : _ / . are ignored; at most 32 are used. Empty: no filter.
+       * @maxLength 256
+       */
+      symbol?: string;
+      /** Statistics period, same values as the stats endpoint: today, 1w, 1m, 30d, 90d, ytd, past1y. Keeps the trades closed in the period (UTC) and, while the period reaches the present, the open ones. Narrows the list inside what the profile shows. Absent or any other value: no period filter. */
+      durationType?: "today" | "1w" | "1m" | "30d" | "90d" | "ytd" | "past1y";
     },
     params: RequestParams = {},
   ) =>
-    this.request<ServicesTradesListPagination, any>({
+    this.request<ControllersPublicProfileTradesResponse, any>({
       path: `/users/public/${url}/trades`,
       method: "GET",
       query: query,

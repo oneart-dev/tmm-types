@@ -622,6 +622,20 @@ export interface ControllersPublicProfileStatsResponse {
     data?: ServicesPublicProfileStats;
     status?: ControllersResponseStatusMessage;
 }
+export interface ControllersPublicProfileTradesResponse {
+    current_page?: number;
+    data?: ServicesTrade[];
+    defaultSort?: boolean;
+    last_page?: number;
+    per_page?: number;
+    per_page_limit?: number;
+    sortBy?: string;
+    sortDesc?: boolean;
+    sort_fields?: string[];
+    tag_categories?: ServicesTagCategory[];
+    total?: number;
+    total_sum?: ServicesTradeSummary;
+}
 export interface ControllersPublicTradeGroupResponse {
     cumulative_pnl?: Record<string, ControllersPnlEntry>;
     data?: ServicesTrade[];
@@ -949,7 +963,7 @@ export interface DtoContactForm {
     email: string;
     message: string;
     name: string;
-    topic?: "general" | "billing" | "partnership" | "press" | "other";
+    topic?: "general" | "billing" | "partnership" | "press" | "complaint" | "other";
     website?: string;
 }
 export interface DtoDashboardCreateForm {
@@ -1310,7 +1324,7 @@ export interface DtoTradeFilters {
     daysOfWeek?: number[];
     dipBeforePeakBetween?: string;
     durationBetween?: string;
-    durationType?: "today" | "yesterday" | "past1w" | "past1m" | "1w" | "1m" | "7d" | "14d" | "30d" | "60d" | "90d" | "180d" | "365d" | "ytd";
+    durationType?: "today" | "yesterday" | "past1w" | "past1m" | "past1y" | "1w" | "1m" | "7d" | "14d" | "30d" | "60d" | "90d" | "180d" | "365d" | "ytd";
     entryLegsBetween?: string;
     entryValueBetween?: string;
     exitLegsBetween?: string;
@@ -2748,6 +2762,7 @@ export interface ServicesPublicProfileStats {
     layout?: ServicesPublicProfileLayout[];
     long_short_ratio?: number;
     profit_factor?: number;
+    trade_count?: number;
 }
 export declare enum ServicesPublicProfileStatus {
     PublicProfileStatusON = 1,
@@ -3396,6 +3411,7 @@ export declare enum ServicesTradeDurationType {
     TradeDurationTypeYesterday = "yesterday",
     TradeDurationTypePast1W = "past1w",
     TradeDurationTypePast1M = "past1m",
+    TradeDurationTypePast1Y = "past1y",
     TradeDurationType1W = "1w",
     TradeDurationType1M = "1m",
     TradeDurationType7D = "7d",

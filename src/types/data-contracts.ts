@@ -961,6 +961,30 @@ export interface ControllersPublicProfileStatsResponse {
   status?: ControllersResponseStatusMessage;
 }
 
+export interface ControllersPublicProfileTradesResponse {
+  /**
+   * @min 1
+   * @example 1
+   */
+  current_page?: number;
+  data?: ServicesTrade[];
+  defaultSort?: boolean;
+  last_page?: number;
+  per_page?: number;
+  per_page_limit?: number;
+  sortBy?: string;
+  sortDesc?: boolean;
+  sort_fields?: string[];
+  /**
+   * TagCategories are the trade owner's tag categories (builtin + custom,
+   * note-scope excluded) that are actually referenced by a tag on at least
+   * one trade of the returned page. Always a non-nil slice.
+   */
+  tag_categories?: ServicesTagCategory[];
+  total?: number;
+  total_sum?: ServicesTradeSummary;
+}
+
 export interface ControllersPublicTradeGroupResponse {
   cumulative_pnl?: Record<string, ControllersPnlEntry>;
   data?: ServicesTrade[];
@@ -1695,7 +1719,7 @@ export interface DtoContactForm {
   message: string;
   /** @maxLength 100 */
   name: string;
-  topic?: "general" | "billing" | "partnership" | "press" | "other";
+  topic?: "general" | "billing" | "partnership" | "press" | "complaint" | "other";
   website?: string;
 }
 
@@ -2722,6 +2746,7 @@ export interface DtoTradeFilters {
     | "yesterday"
     | "past1w"
     | "past1m"
+    | "past1y"
     | "1w"
     | "1m"
     | "7d"
@@ -5001,6 +5026,12 @@ export interface ServicesPublicProfileStats {
   layout?: ServicesPublicProfileLayout[];
   long_short_ratio?: number;
   profit_factor?: number;
+  /**
+   * TradeCount is the number of closed trades the period's header figures
+   * are computed over. Zero means the period holds no trades: the frontend
+   * reads it instead of guessing from a widget's series.
+   */
+  trade_count?: number;
 }
 
 /** @format int32 */
@@ -5910,6 +5941,7 @@ export enum ServicesTradeDurationType {
   TradeDurationTypeYesterday = "yesterday",
   TradeDurationTypePast1W = "past1w",
   TradeDurationTypePast1M = "past1m",
+  TradeDurationTypePast1Y = "past1y",
   TradeDurationType1W = "1w",
   TradeDurationType1M = "1m",
   TradeDurationType7D = "7d",

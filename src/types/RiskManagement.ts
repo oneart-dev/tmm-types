@@ -170,6 +170,7 @@ export class RiskManagement<SecurityDataType = unknown> extends HttpClient<Secur
         | "yesterday"
         | "past1w"
         | "past1m"
+        | "past1y"
         | "1w"
         | "1m"
         | "7d"

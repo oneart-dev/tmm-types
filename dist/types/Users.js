@@ -92,9 +92,18 @@ export class Users extends HttpClient {
             format: "json",
             ...params,
         });
-        this.publicStatsList = (params = {}) => this.request({
+        this.publicStatsList = (query, params = {}) => this.request({
             path: `/users/public/stats`,
             method: "GET",
+            query: query,
+            secure: true,
+            format: "json",
+            ...params,
+        });
+        this.publicTradesList = (query, params = {}) => this.request({
+            path: `/users/public/trades`,
+            method: "GET",
+            query: query,
             secure: true,
             format: "json",
             ...params,
