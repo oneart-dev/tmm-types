@@ -10,6 +10,14 @@ export class Exchanges extends HttpClient {
             format: "json",
             ...params,
         });
+        this.marketsList = (params = {}) => this.request({
+            path: `/exchanges/markets`,
+            method: "GET",
+            secure: true,
+            type: ContentType.Json,
+            format: "json",
+            ...params,
+        });
         this.tickersList = (params = {}) => this.request({
             path: `/exchanges/tickers`,
             method: "GET",

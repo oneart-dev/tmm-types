@@ -1,4 +1,4 @@
-import { ControllersApiErrorResponse, ControllersApiSuccessArrayServicesCategory, ControllersApiSuccessArrayServicesOrder, ControllersApiSuccessArrayServicesTag, ControllersApiSuccessControllersUpdateDescBulkData, ControllersApiSuccessNoData, ControllersApiSuccessResponse, ControllersApiSuccessServicesSSETradeEventCatalog, ControllersApiSuccessServicesTag, ControllersApiSuccessServicesTagCategory, ControllersApiSuccessString, ControllersApiWarningResponse, ControllersOrdersListResponse, ControllersPublicTradeGroupResponse, ControllersPublicTradeResponse, ControllersTagCategoriesResponse, ControllersTagsResponse, ControllersUnauthorizedResponse, DtoCategoryListForm, DtoGlobalChartDataForm, DtoTagCategoryForm, DtoTagCategoryListForm, DtoTagForm, DtoTagsColumnBulkUpdateForm, DtoTagsSortForm, DtoTradeChartDataForm, DtoTradeChartForm, DtoTradeDrawingForm, DtoTradeGroupShortLink, DtoTradeUpdateDescBulkForm, DtoTradeUpdateDescForm, DtoTradeUpdateTagsBulkForm, DtoTradeUpdateTagsForm, DtoTradesCategoryForm, DtoTradesMergeForm, ServicesTradeChartResponse, ServicesTradesListPagination } from "./data-contracts";
+import { ControllersApiErrorResponse, ControllersApiSuccessArrayServicesCategory, ControllersApiSuccessArrayServicesOrder, ControllersApiSuccessArrayServicesTag, ControllersApiSuccessControllersUpdateDescBulkData, ControllersApiSuccessNoData, ControllersApiSuccessResponse, ControllersApiSuccessServicesSSETradeEventCatalog, ControllersApiSuccessServicesTag, ControllersApiSuccessServicesTagCategory, ControllersApiSuccessString, ControllersApiWarningResponse, ControllersGlobalChartConflictResponse, ControllersGlobalChartSaveResponse, ControllersOrdersListResponse, ControllersPublicTradeGroupResponse, ControllersPublicTradeResponse, ControllersTagCategoriesResponse, ControllersTagsResponse, ControllersUnauthorizedResponse, ControllersWindowTradesResponse, DtoCategoryListForm, DtoGlobalChartChangesForm, DtoGlobalChartDataForm, DtoTagCategoryForm, DtoTagCategoryListForm, DtoTagForm, DtoTagsColumnBulkUpdateForm, DtoTagsSortForm, DtoTradeChartDataForm, DtoTradeChartForm, DtoTradeDrawingForm, DtoTradeGroupShortLink, DtoTradeUpdateDescBulkForm, DtoTradeUpdateDescForm, DtoTradeUpdateTagsBulkForm, DtoTradeUpdateTagsForm, DtoTradesCategoryForm, DtoTradesMergeForm, ServicesTradeChartResponse, ServicesTradesListPagination, ServicesValidationErrorResponse } from "./data-contracts";
 import { HttpClient, RequestParams } from "./http-client";
 export declare class Trades<SecurityDataType = unknown> extends HttpClient<SecurityDataType> {
     tradesList: (query?: {
@@ -121,6 +121,12 @@ export declare class Trades<SecurityDataType = unknown> extends HttpClient<Secur
     categoriesCreate: (payload: DtoCategoryListForm, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessArrayServicesCategory, string | ControllersApiErrorResponse | ControllersUnauthorizedResponse>>;
     categoriesCreate2: (id: number, payload: DtoCategoryListForm, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessResponse, string | ControllersApiErrorResponse | ControllersUnauthorizedResponse>>;
     categoriesDelete: (id: number, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessResponse, string | ControllersApiErrorResponse | ControllersUnauthorizedResponse>>;
+    chartWindowList: (query: {
+        exchange_id: number;
+        from: number;
+        symbols: string[];
+        to: number;
+    }, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersOrdersListResponse, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse | ServicesValidationErrorResponse>>;
     dayOrdersList: (query: {
         api_key_id: number;
         date: string;
@@ -239,7 +245,8 @@ export declare class Trades<SecurityDataType = unknown> extends HttpClient<Secur
         volumeTo?: number;
         with_archive?: boolean;
     }, params?: RequestParams) => Promise<import("./http-client").HttpResponse<void, string | ControllersApiErrorResponse | ControllersUnauthorizedResponse>>;
-    globalSaveChartCreate: (id: number, ticker: string, payload: DtoGlobalChartDataForm, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessNoData, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse>>;
+    globalSaveChartCreate: (ticker: string, payload: DtoGlobalChartDataForm, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersGlobalChartSaveResponse, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersGlobalChartConflictResponse | ControllersUnauthorizedResponse>>;
+    globalSaveChartChangesCreate: (ticker: string, payload: DtoGlobalChartChangesForm, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersGlobalChartSaveResponse, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersGlobalChartConflictResponse | ControllersUnauthorizedResponse | ServicesValidationErrorResponse>>;
     mergeCreate: (payload: DtoTradesMergeForm, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessNoData, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse>>;
     publicGroupDetail: (code: string, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersPublicTradeGroupResponse, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse>>;
     publicDetail: (code: string, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersPublicTradeResponse, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse>>;
@@ -259,6 +266,10 @@ export declare class Trades<SecurityDataType = unknown> extends HttpClient<Secur
     tagsDelete: (id: number, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessResponse, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse>>;
     updateCategoryCreate: (payload: DtoTradesCategoryForm, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessArrayServicesCategory, string | ControllersApiErrorResponse | ControllersUnauthorizedResponse>>;
     updateNotesCreate: (payload: DtoTradeUpdateDescBulkForm, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessControllersUpdateDescBulkData, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse>>;
+    windowTradesList: (query: {
+        from: number;
+        to: number;
+    }, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersWindowTradesResponse, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse | ServicesValidationErrorResponse>>;
     chartDataCreate: (id: number, payload: DtoTradeDrawingForm, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessString, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse>>;
     closeCreate: (id: number, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessNoData, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse>>;
     loadCandlesDataCreate: (id: number, payload: DtoTradeChartForm, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ServicesTradeChartResponse, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse>>;

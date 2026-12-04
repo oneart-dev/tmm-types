@@ -68,7 +68,7 @@ export class Team<SecurityDataType = unknown> extends HttpClient<SecurityDataTyp
   ) =>
     this.request<
       ControllersApiSuccessServicesTeamWithStatsAndMember,
-      ControllersUnauthorizedResponse | string | ControllersApiErrorResponse
+      ControllersUnauthorizedResponse | ControllersApiWarningResponse | string | ControllersApiErrorResponse
     >({
       path: `/team/${id}`,
       method: "GET",
@@ -79,7 +79,7 @@ export class Team<SecurityDataType = unknown> extends HttpClient<SecurityDataTyp
       ...params,
     });
   /**
-   * @description Updates a team's name and description.
+   * @description Updates a team's name and description. A TeamView team stays private: 409 `teamview_team_private` when asked to make it public.
    *
    * @tags team
    * @name TeamCreate
@@ -88,17 +88,18 @@ export class Team<SecurityDataType = unknown> extends HttpClient<SecurityDataTyp
    * @secure
    */
   teamCreate = (id: number, payload: DtoTeamUpdateForm, params: RequestParams = {}) =>
-    this.request<ControllersApiSuccessResponse, ControllersUnauthorizedResponse | string | ControllersApiErrorResponse>(
-      {
-        path: `/team/${id}`,
-        method: "POST",
-        body: payload,
-        secure: true,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      },
-    );
+    this.request<
+      ControllersApiSuccessResponse,
+      ControllersUnauthorizedResponse | ControllersApiWarningResponse | string | ControllersApiErrorResponse
+    >({
+      path: `/team/${id}`,
+      method: "POST",
+      body: payload,
+      secure: true,
+      type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
   /**
    * @description Deletes a team.
    *
@@ -121,7 +122,7 @@ export class Team<SecurityDataType = unknown> extends HttpClient<SecurityDataTyp
       ...params,
     });
   /**
-   * @description Creates a request to join a team. For private teams, an invite code is required, and the team owner must approve the request.
+   * @description Creates a request to join a team. For private teams, an invite code is required, and the team owner must approve the request. A TeamView team holds as many Active members as its owner's plan allows (Free 3, Novice+ 6, Trader 10, PRO 30, the owner included): a join that would make the member Active in a full one answers 409 `team_full`. Other teams have no member limit.
    *
    * @tags team
    * @name JoinUpdate
@@ -132,7 +133,7 @@ export class Team<SecurityDataType = unknown> extends HttpClient<SecurityDataTyp
   joinUpdate = (id: number, payload: DtoTeamMemberCreateForm, params: RequestParams = {}) =>
     this.request<
       ControllersApiSuccessServicesTeamMember,
-      ControllersUnauthorizedResponse | string | ControllersApiErrorResponse
+      ControllersUnauthorizedResponse | ControllersApiWarningResponse | string | ControllersApiErrorResponse
     >({
       path: `/team/${id}/join`,
       method: "PUT",
@@ -143,7 +144,7 @@ export class Team<SecurityDataType = unknown> extends HttpClient<SecurityDataTyp
       ...params,
     });
   /**
-   * @description Allows a user to revoke a join request, or a team owner to accept or decline it. A revoked request cannot be altered by the team owner.
+   * @description Allows a user to revoke a join request, or a team owner to accept or decline it. A revoked request cannot be altered by the team owner. Accepting into a full TeamView team answers 409 `team_full`; other teams have no member limit.
    *
    * @tags team
    * @name JoinCreate
@@ -152,17 +153,18 @@ export class Team<SecurityDataType = unknown> extends HttpClient<SecurityDataTyp
    * @secure
    */
   joinCreate = (id: number, userId: number, payload: DtoTeamMemberUpdateForm, params: RequestParams = {}) =>
-    this.request<ControllersApiSuccessResponse, ControllersUnauthorizedResponse | string | ControllersApiErrorResponse>(
-      {
-        path: `/team/${id}/join/${userId}`,
-        method: "POST",
-        body: payload,
-        secure: true,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      },
-    );
+    this.request<
+      ControllersApiSuccessResponse,
+      ControllersUnauthorizedResponse | ControllersApiWarningResponse | string | ControllersApiErrorResponse
+    >({
+      path: `/team/${id}/join/${userId}`,
+      method: "POST",
+      body: payload,
+      secure: true,
+      type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
   /**
    * @description Retrieves a list of team members. For private teams, this is available only to the team owner, who can also use filters for searching. Revoked members are not visible, and by default, only active members are shown.
    *
@@ -205,7 +207,7 @@ export class Team<SecurityDataType = unknown> extends HttpClient<SecurityDataTyp
   ) =>
     this.request<
       ServicesPaginationResponseArrayServicesTeamMember,
-      ControllersUnauthorizedResponse | string | ControllersApiErrorResponse
+      ControllersUnauthorizedResponse | ControllersApiWarningResponse | string | ControllersApiErrorResponse
     >({
       path: `/team/${id}/members`,
       method: "GET",
@@ -216,7 +218,7 @@ export class Team<SecurityDataType = unknown> extends HttpClient<SecurityDataTyp
       ...params,
     });
   /**
-   * @description Retrieves the top-performing members of a team.
+   * @description Retrieves the top-performing members of a team. For a TeamView team only its owner and Active members may read it, members are ranked by percent whatever `type` asks, and `pnl` and `qty` are 0 (`value` is the percent).
    *
    * @tags team
    * @name GetTeam
@@ -282,7 +284,7 @@ export class Team<SecurityDataType = unknown> extends HttpClient<SecurityDataTyp
   ) =>
     this.request<
       ControllersApiSuccessArrayServicesTeamTopData,
-      ControllersUnauthorizedResponse | string | ControllersApiErrorResponse
+      ControllersUnauthorizedResponse | ControllersApiWarningResponse | string | ControllersApiErrorResponse
     >({
       path: `/team/${id}/top`,
       method: "GET",

@@ -1,0 +1,39 @@
+import { ControllersApiErrorResponse, ControllersApiSuccessArrayServicesTeamviewAlert, ControllersApiSuccessArrayServicesTeamviewMemberDrawings, ControllersApiSuccessArrayServicesTeamviewTeam, ControllersApiSuccessArrayServicesTraderviewWatchList, ControllersApiSuccessNoData, ControllersApiSuccessServicesTeamviewAlert, ControllersApiSuccessServicesTeamviewAlertsUnseen, ControllersApiSuccessServicesTeamviewInvite, ControllersApiSuccessServicesTeamviewLimitsResponse, ControllersApiSuccessServicesTeamviewSSEEventCatalog, ControllersApiSuccessServicesTeamviewTeam, ControllersApiSuccessServicesTeamviewTeamDetail, ControllersApiSuccessServicesTeamviewTradeDetail, ControllersApiSuccessServicesTeamviewTradesResponse, ControllersApiSuccessServicesTeamviewWatchLease, ControllersApiWarningResponse, ControllersUnauthorizedResponse, DtoTeamviewAlertForm, DtoTeamviewAlertsSeenForm, DtoTeamviewColorForm, DtoTeamviewCreateForm, DtoTeamviewDrawingOpsForm, DtoTeamviewInviteEmailForm, DtoTeamviewMemberStatusForm, DtoTeamviewWatchForm, ServicesValidationErrorResponse } from "./data-contracts";
+import { HttpClient, RequestParams } from "./http-client";
+export declare class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDataType> {
+    drawingOpsCreate: (payload: DtoTeamviewDrawingOpsForm, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessNoData, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse | ServicesValidationErrorResponse>>;
+    inviteDetail: (code: string, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessServicesTeamviewInvite, string | ControllersApiErrorResponse | ControllersUnauthorizedResponse>>;
+    inviteJoinCreate: (code: string, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessServicesTeamviewInvite, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse>>;
+    limitsList: (params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessServicesTeamviewLimitsResponse, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse>>;
+    sseEventsList: (params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessServicesTeamviewSSEEventCatalog, any>>;
+    teamsList: (params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessArrayServicesTeamviewTeam, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse>>;
+    teamsCreate: (payload: DtoTeamviewCreateForm, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessServicesTeamviewTeam, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse | ServicesValidationErrorResponse>>;
+    teamsDetail: (id: number, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessServicesTeamviewTeamDetail, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse>>;
+    teamsAlertsDetail: (id: number, query?: {
+        before_id?: number;
+    }, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessArrayServicesTeamviewAlert, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse | ServicesValidationErrorResponse>>;
+    teamsAlertsCreate: (id: number, payload: DtoTeamviewAlertForm, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessServicesTeamviewAlert, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse | ServicesValidationErrorResponse>>;
+    teamsAlertsSeenCreate: (id: number, payload: DtoTeamviewAlertsSeenForm, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessNoData, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse | ServicesValidationErrorResponse>>;
+    teamsAlertsUnseenCountDetail: (id: number, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessServicesTeamviewAlertsUnseen, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse>>;
+    teamsDrawingsDetail: (id: number, query: {
+        since?: string;
+        symbol: string;
+    }, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessArrayServicesTeamviewMemberDrawings, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse | ServicesValidationErrorResponse>>;
+    teamsInviteEmailCreate: (id: number, payload: DtoTeamviewInviteEmailForm, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessNoData, ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse | ServicesValidationErrorResponse>>;
+    teamsLeaveCreate: (id: number, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessNoData, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse>>;
+    teamsMeColorUpdate: (id: number, payload: DtoTeamviewColorForm, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessNoData, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse | ServicesValidationErrorResponse>>;
+    teamsMembersColorUpdate: (id: number, userId: number, payload: DtoTeamviewColorForm, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessNoData, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse | ServicesValidationErrorResponse>>;
+    teamsMembersStatusCreate: (id: number, userId: number, payload: DtoTeamviewMemberStatusForm, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessNoData, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse | ServicesValidationErrorResponse>>;
+    teamsTradesDetail: (id: string, query: {
+        coin?: string;
+        cursor?: string;
+        from: number;
+        spot?: boolean;
+        to: number;
+        user_id?: number;
+    }, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessServicesTeamviewTradesResponse, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse | ServicesValidationErrorResponse>>;
+    teamsTradesDetail2: (id: string, userId: number, tradeId: number, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessServicesTeamviewTradeDetail, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse | ServicesValidationErrorResponse>>;
+    teamsWatchesDetail: (id: string, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessArrayServicesTraderviewWatchList, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse>>;
+    watchUpdate: (payload: DtoTeamviewWatchForm, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessServicesTeamviewWatchLease, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse>>;
+}
+//# sourceMappingURL=Teamview.d.ts.map

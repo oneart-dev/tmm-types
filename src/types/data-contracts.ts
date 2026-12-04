@@ -175,6 +175,12 @@ export interface ControllersApiSuccessArrayServicesLeaguePointCheckPublicItem {
   status?: ControllersResponseStatusMessage;
 }
 
+export interface ControllersApiSuccessArrayServicesMarket {
+  data?: ServicesMarket[];
+  /** @example "success" */
+  status?: ControllersResponseStatusMessage;
+}
+
 export interface ControllersApiSuccessArrayServicesOrder {
   data?: ServicesOrder[];
   /** @example "success" */
@@ -207,6 +213,30 @@ export interface ControllersApiSuccessArrayServicesTag {
 
 export interface ControllersApiSuccessArrayServicesTeamTopData {
   data?: ServicesTeamTopData[];
+  /** @example "success" */
+  status?: ControllersResponseStatusMessage;
+}
+
+export interface ControllersApiSuccessArrayServicesTeamviewAlert {
+  data?: ServicesTeamviewAlert[];
+  /** @example "success" */
+  status?: ControllersResponseStatusMessage;
+}
+
+export interface ControllersApiSuccessArrayServicesTeamviewMemberDrawings {
+  data?: ServicesTeamviewMemberDrawings[];
+  /** @example "success" */
+  status?: ControllersResponseStatusMessage;
+}
+
+export interface ControllersApiSuccessArrayServicesTeamviewTeam {
+  data?: ServicesTeamviewTeam[];
+  /** @example "success" */
+  status?: ControllersResponseStatusMessage;
+}
+
+export interface ControllersApiSuccessArrayServicesTraderviewWatchList {
+  data?: ServicesTraderviewWatchList[];
   /** @example "success" */
   status?: ControllersResponseStatusMessage;
 }
@@ -481,6 +511,72 @@ export interface ControllersApiSuccessServicesTeamWithStatsAndMember {
   status?: ControllersResponseStatusMessage;
 }
 
+export interface ControllersApiSuccessServicesTeamviewAlert {
+  data?: ServicesTeamviewAlert;
+  /** @example "success" */
+  status?: ControllersResponseStatusMessage;
+}
+
+export interface ControllersApiSuccessServicesTeamviewAlertsUnseen {
+  data?: ServicesTeamviewAlertsUnseen;
+  /** @example "success" */
+  status?: ControllersResponseStatusMessage;
+}
+
+export interface ControllersApiSuccessServicesTeamviewInvite {
+  data?: ServicesTeamviewInvite;
+  /** @example "success" */
+  status?: ControllersResponseStatusMessage;
+}
+
+export interface ControllersApiSuccessServicesTeamviewLimitsResponse {
+  data?: ServicesTeamviewLimitsResponse;
+  /** @example "success" */
+  status?: ControllersResponseStatusMessage;
+}
+
+export interface ControllersApiSuccessServicesTeamviewSSEEventCatalog {
+  data?: ServicesTeamviewSSEEventCatalog;
+  /** @example "success" */
+  status?: ControllersResponseStatusMessage;
+}
+
+export interface ControllersApiSuccessServicesTeamviewTeam {
+  data?: ServicesTeamviewTeam;
+  /** @example "success" */
+  status?: ControllersResponseStatusMessage;
+}
+
+export interface ControllersApiSuccessServicesTeamviewTeamDetail {
+  data?: ServicesTeamviewTeamDetail;
+  /** @example "success" */
+  status?: ControllersResponseStatusMessage;
+}
+
+export interface ControllersApiSuccessServicesTeamviewTradeDetail {
+  data?: ServicesTeamviewTradeDetail;
+  /** @example "success" */
+  status?: ControllersResponseStatusMessage;
+}
+
+export interface ControllersApiSuccessServicesTeamviewTradesResponse {
+  data?: ServicesTeamviewTradesResponse;
+  /** @example "success" */
+  status?: ControllersResponseStatusMessage;
+}
+
+export interface ControllersApiSuccessServicesTeamviewWatchLease {
+  data?: ServicesTeamviewWatchLease;
+  /** @example "success" */
+  status?: ControllersResponseStatusMessage;
+}
+
+export interface ControllersApiSuccessServicesTraderviewWatchList {
+  data?: ServicesTraderviewWatchList;
+  /** @example "success" */
+  status?: ControllersResponseStatusMessage;
+}
+
 export interface ControllersApiSuccessServicesTransactionQuote {
   data?: ServicesTransactionQuote;
   /** @example "success" */
@@ -683,6 +779,45 @@ export interface ControllersFilterPresetsListResponse {
 
 export interface ControllersFleetSetTargetVersionForm {
   version?: string;
+}
+
+export interface ControllersGlobalChartConflictResponse {
+  /**
+   * Code is an optional machine-readable identifier (e.g. "demo_read_only",
+   * "demo_unavailable") for clients to branch on without parsing Message.
+   * @example "demo_read_only"
+   */
+  code?: string;
+  /**
+   * Data is the stored drawings JSON, as a string.
+   * @example "[]"
+   */
+  data: string;
+  /** @example "Custom error" */
+  message?: string;
+  /** @example "warning" */
+  status?: ControllersResponseStatusMessage;
+  /** @example 4 */
+  version: number;
+}
+
+export interface ControllersGlobalChartDataResponse {
+  /**
+   * Data is the drawings JSON, as a string; empty when nothing is saved.
+   * @example "[]"
+   */
+  data: string;
+  /** @example "success" */
+  status?: ControllersResponseStatusMessage;
+  /** @example 3 */
+  version: number;
+}
+
+export interface ControllersGlobalChartSaveResponse {
+  /** @example "success" */
+  status?: ControllersResponseStatusMessage;
+  /** @example 4 */
+  version: number;
 }
 
 export interface ControllersHotCoins {
@@ -925,7 +1060,8 @@ export interface ControllersOrdersListResponse {
   trades?: ServicesTrade[];
   /**
    * Truncated is true when the trade list was cut at
-   * services.DayOrdersMaxTrades; the caller should narrow the range.
+   * services.DayOrdersMaxTrades (services.ChartWindowMaxTrades for
+   * chart-window); the caller should narrow the range.
    */
   truncated?: boolean;
 }
@@ -1218,6 +1354,17 @@ export interface ControllersWidgetUpdateResponse {
   serverData?: string;
   /** @example "success" */
   status?: ControllersResponseStatusMessage;
+}
+
+export interface ControllersWindowTradesResponse {
+  data: ServicesWindowTrade[];
+  /** @example "success" */
+  status?: ControllersResponseStatusMessage;
+  /**
+   * Truncated is true when more than services.WindowTradesMaxRows trades
+   * matched; the rows nearest the window centre are kept. Always sent.
+   */
+  truncated: boolean;
 }
 
 export interface DtoAPIKeyUpdateColorForm {
@@ -2010,11 +2157,69 @@ export interface DtoFilterPresetCreateForm {
   preset: string;
 }
 
+export interface DtoGlobalChartChangesForm {
+  /** @example 3 */
+  base_version: number;
+  /**
+   * @min 0
+   * @example 3
+   */
+  epoch: number;
+  /**
+   * @min 0
+   * @example 41
+   */
+  last_seq: number;
+  /**
+   * @minLength 1
+   * @maxLength 64
+   * @example "6f1c2a"
+   */
+  producer_id: string;
+  /** @example ["drawing_1700"] */
+  removed?: string[];
+  /**
+   * Upserts are drawing objects as the chart stores them (name, id of at
+   * most 64 characters, points, styles, extendData).
+   */
+  upserts?: object[];
+}
+
 export interface DtoGlobalChartDataForm {
-  /** @example 1 */
-  api_key_id: number;
+  /**
+   * ApiKeyID is ignored: global drawings are keyed by user + symbol. Kept so
+   * older clients that still send it are accepted.
+   * @example 1
+   */
+  api_key_id?: number;
   /** @example "[]" */
   data?: string;
+  /**
+   * @min 0
+   * @example 3
+   */
+  epoch?: number;
+  /**
+   * @min 0
+   * @example 41
+   */
+  last_seq?: number;
+  /**
+   * ProducerID, Epoch and LastSeq (TeamView, optional): the saving tab
+   * acknowledges its relayed drawing operations up to LastSeq in Epoch.
+   * Epoch and LastSeq are required with ProducerID. Ignored on white-label.
+   * @minLength 1
+   * @maxLength 64
+   * @example "6f1c2a"
+   */
+  producer_id?: string;
+  /**
+   * Version is the drawings version this save is based on, as returned by
+   * the last load or save. A stale one is refused with 409. Omit it to
+   * overwrite whatever is stored.
+   * @example 3
+   */
+  version?: number;
 }
 
 export interface DtoLoginCredentials {
@@ -2633,6 +2838,119 @@ export interface DtoTeamUpdateForm {
   status: 1 | 2;
 }
 
+export interface DtoTeamviewAlertForm {
+  /**
+   * @maxItems 64
+   * @minItems 1
+   * @example [1,2]
+   */
+  exchange_ids: number[];
+  /**
+   * @maxLength 280
+   * @example "Breakout above the range"
+   */
+  note?: string;
+  /** @example true */
+  notify: boolean;
+  /**
+   * @minLength 1
+   * @maxLength 64
+   * @example "BTCUSDT"
+   */
+  symbol: string;
+}
+
+export interface DtoTeamviewAlertsSeenForm {
+  /**
+   * @maxItems 500
+   * @minItems 1
+   * @example [9,10]
+   */
+  alert_ids: number[];
+}
+
+export interface DtoTeamviewColorForm {
+  /** @example "sky" */
+  color: "amber" | "sky" | "violet" | "pink" | "teal" | "orange" | "blue" | "sand" | "indigo" | "slate";
+}
+
+export interface DtoTeamviewCreateForm {
+  /**
+   * ImageFileIDs is the team image picked before the team existed: one
+   * file id from POST /files/upload/temp/Team.
+   * @maxItems 1
+   * @example [42]
+   */
+  image_file_ids?: number[];
+  /**
+   * @minLength 2
+   * @maxLength 255
+   * @example "Alpha Desk"
+   */
+  name: string;
+}
+
+export interface DtoTeamviewDrawingOpForm {
+  /** @maxLength 64 */
+  id?: string;
+  kind: "upsert" | "delete" | "preview" | "reset";
+  overlay?: object;
+}
+
+export interface DtoTeamviewDrawingOpsForm {
+  /**
+   * @min 0
+   * @example 3
+   */
+  epoch: number;
+  /**
+   * @maxItems 200
+   * @minItems 1
+   */
+  ops: DtoTeamviewDrawingOpForm[];
+  /**
+   * @minLength 1
+   * @maxLength 64
+   * @example "6f1c2a"
+   */
+  producer_id: string;
+  /**
+   * @min 0
+   * @example 41
+   */
+  seq: number;
+  /**
+   * @minLength 1
+   * @maxLength 64
+   * @example "BTCUSDT"
+   */
+  symbol: string;
+}
+
+export interface DtoTeamviewInviteEmailForm {
+  /**
+   * @maxLength 255
+   * @example "friend@example.com"
+   */
+  email: string;
+}
+
+export interface DtoTeamviewMemberStatusForm {
+  /** @example "active" */
+  status: "active" | "declined";
+}
+
+export interface DtoTeamviewWatchForm {
+  /**
+   * @minLength 1
+   * @maxLength 64
+   * @example "6f1c2a"
+   */
+  tab_id: string;
+  /** @example 12 */
+  team_id?: number;
+}
+
 export type DtoTelegramConnectForm = object;
 
 export interface DtoTicketQuickCreateForm {
@@ -3078,6 +3396,17 @@ export interface DtoTradeUpdateTagsForm {
    */
   column?: number;
   tags?: DtoTagForm[];
+}
+
+export interface DtoTraderviewWatchForm {
+  /** @example 50 */
+  exchange_id: number;
+  /**
+   * @minLength 1
+   * @maxLength 40
+   * @example "ETHUSDC"
+   */
+  symbol: string;
 }
 
 export interface DtoTradesCategoryForm {
@@ -4496,6 +4825,31 @@ export enum ServicesLocale {
   LocaleZh = "zh",
 }
 
+export interface ServicesMarket {
+  base: string;
+  /**
+   * Coin is the market's coin, TeamView's key across exchanges (the
+   * trades' coin): the upper-case base for a USD-like quote (ETHUSDT,
+   * ETHUSD and ETHUSDC are all ETH), the whole symbol otherwise.
+   */
+  coin: string;
+  /**
+   * DecimalsMax is the price decimal count, derived from TickSize when the
+   * exchange does not report it (Kraken).
+   */
+  decimals_max: number;
+  exchange_id: ServicesExchangeID;
+  /** InstrumentID is the exchange-native id, omitted when it is the symbol. */
+  instrument_id?: string;
+  /** Kind is "spot" or "perp". */
+  kind: "spot" | "perp";
+  quote: string;
+  /** Symbol is the tmm symbol, the key of the exchange's TickersInfo. */
+  symbol: string;
+  /** TickSize is the price step as a decimal string ("0.01"). */
+  tick_size: string;
+}
+
 export interface ServicesMarketLimits {
   candles?: number;
   prices?: number;
@@ -5529,12 +5883,12 @@ export enum ServicesTagCategoryScope {
 
 /** @format int32 */
 export enum ServicesTagColumn {
+  TagCategoryCustomMin = 10,
+  TagCategoryCustomMax = 127,
   TagColumnAny = 0,
   TagColumnEntryReason = 1,
   TagColumnExitReason = 2,
   TagColumnConclusion = 3,
-  TagCategoryCustomMin = 10,
-  TagCategoryCustomMax = 127,
 }
 
 export interface ServicesTagFilterGroup {
@@ -5556,6 +5910,29 @@ export interface ServicesTeam {
   status?: ServicesTeamStatus;
   updated_at?: string;
   user_id?: number;
+}
+
+export interface ServicesTeamAlertSSEPayload {
+  alert: ServicesTeamviewAlert;
+  team_id: number;
+}
+
+export interface ServicesTeamDrawingOpSSEPayload {
+  epoch: number;
+  ops: ServicesTeamviewDrawingOp[];
+  producer_id: string;
+  seq: number;
+  symbol: string;
+  team_id: number;
+  user_id: number;
+}
+
+export interface ServicesTeamDrawingSSEPayload {
+  persisted: Record<string, ServicesTeamviewProducerAck>;
+  symbol: string;
+  team_id: number;
+  user_id: number;
+  version: number;
 }
 
 export interface ServicesTeamMember {
@@ -5583,9 +5960,23 @@ export enum ServicesTeamMemberStatus {
   TeamMemberStatusRevoked = 4,
 }
 
+export interface ServicesTeamMembersSSEPayload {
+  team_id: number;
+}
+
+export interface ServicesTeamRefreshSSEPayload {
+  team_id: number;
+  user_id: number;
+}
+
 export enum ServicesTeamRequiredShowPnl {
   TeamRequiredShowPnlNo = 1,
   TeamRequiredShowPnlYes = 2,
+}
+
+export interface ServicesTeamResyncSSEPayload {
+  /** A team id, "me", or "*" (every team). */
+  team_id: number;
 }
 
 export enum ServicesTeamStatus {
@@ -5622,6 +6013,30 @@ export enum ServicesTeamTopType {
   TeamTopTypeVolume = "volume",
 }
 
+export interface ServicesTeamTradeSSEPayload {
+  kind: "opened" | "updated" | "closed" | "deleted";
+  /** A team id, or "me". */
+  team_id: number;
+  trade: ServicesTeamviewTrade;
+  /** The member's delivery sequence (compare with the trades read's useq). */
+  useq: number;
+}
+
+export interface ServicesTeamWatchReadySSEPayload {
+  tab_id: string;
+  team_id: number;
+}
+
+export interface ServicesTeamWatchSSEPayload {
+  /** Rev orders the member's lists: higher is newer. */
+  rev: number;
+  /** A team id, or "me". */
+  team_id: number;
+  user_id: number;
+  /** Watches is the whole list, newest first; [] when none. */
+  watches: ServicesTraderviewWatch[];
+}
+
 export interface ServicesTeamWithStatsAndMember {
   active_members_count?: number;
   created_at?: string;
@@ -5637,6 +6052,375 @@ export interface ServicesTeamWithStatsAndMember {
   status?: ServicesTeamStatus;
   updated_at?: string;
   user_id?: number;
+}
+
+export interface ServicesTeamviewAlert {
+  /** Unix ms. */
+  created_at: number;
+  exchange_ids: ServicesExchangeID[];
+  id: number;
+  /** "" when none. */
+  note: string;
+  notify: boolean;
+  /**
+   * A team_alert_seen row exists for the caller. Always false live; the
+   * author's own alert has one from the start.
+   */
+  seen: boolean;
+  symbol: string;
+  team_id: number;
+  /** The author's palette token in the team. */
+  user_color: string;
+  /** The author. */
+  user_id: number;
+  /**
+   * The author's display name; an email-shaped name shows the masked
+   * account email, never the email.
+   */
+  user_name: string;
+}
+
+export interface ServicesTeamviewAlertsUnseen {
+  count: number;
+}
+
+export interface ServicesTeamviewDrawingChange {
+  id: string;
+  op: "upsert" | "delete";
+  overlay?: ServicesTeamviewOverlay;
+  version: number;
+}
+
+export interface ServicesTeamviewDrawingOp {
+  id?: string;
+  kind: "upsert" | "delete" | "preview" | "reset";
+  overlay?: ServicesTeamviewOverlay;
+}
+
+export interface ServicesTeamviewFill {
+  price: string;
+  qty?: string;
+  side: ServicesOrderSide;
+  time: number;
+}
+
+export interface ServicesTeamviewInvite {
+  /**
+   * Palette tokens of up to four Active members, the owner first: the
+   * faces the link shows, colours only (no names or photos).
+   */
+  member_colors: string[];
+  members_count: number;
+  my_status: "none" | "pending" | "active" | "declined" | "revoked";
+  owner_name: string;
+  team_id: number;
+  /** The team's image (a public path); absent: none. */
+  team_image_url?: string;
+  team_name: string;
+}
+
+export interface ServicesTeamviewLimitsResponse {
+  mine: ServicesTeamviewMyLimits;
+  plans: ServicesTeamviewPlanLimit[];
+}
+
+export interface ServicesTeamviewMember {
+  avatar_url?: string;
+  /** Palette token name. */
+  color: string;
+  is_owner: boolean;
+  /** Unix ms the member's row was made (their first join). */
+  joined_at: number;
+  /** Unix ms of the member's newest trade open, 0 = none. */
+  last_trade_at: number;
+  /** Owner's view only. */
+  masked_email?: string;
+  name: string;
+  /**
+   * OpenTrades counts the member's trades open now, read from the TeamView
+   * cache alone (no shard query); 0 while the member's cache is not built.
+   * Active members only.
+   */
+  open_trades: number;
+  /**
+   * OpenTradesUseq is the member's useq read in the same atomic step as
+   * open_trades: a team-trade with a higher useq is newer than the count,
+   * one at or below it is already in it. 0 when open_trades is not known
+   * (cache not built, or not an Active member).
+   */
+  open_trades_useq: number;
+  /** Unix ms of the removal; a removed (declined) member in the owner's view only. */
+  removed_at?: number;
+  /** Unix ms of the member's current join request, 0 = none recorded. */
+  requested_at: number;
+  status: "active" | "pending" | "declined";
+  user_id: number;
+}
+
+export interface ServicesTeamviewMemberDrawings {
+  changes?: ServicesTeamviewDrawingChange[];
+  full?: string;
+  persisted: Record<string, ServicesTeamviewProducerAck>;
+  user_id: number;
+  version: number;
+}
+
+export enum ServicesTeamviewMemberStatus {
+  TeamviewMemberStatusActive = "active",
+  TeamviewMemberStatusPending = "pending",
+  TeamviewMemberStatusDeclined = "declined",
+}
+
+export interface ServicesTeamviewMyLimits {
+  /**
+   * Plan is the plan whose limits apply: admin roles read as pro, no plan
+   * as novice (Free).
+   */
+  plan: "novice" | "novice_plus" | "trader" | "pro";
+  /** TeamsLimit is how many the plan allows; null = no limit. */
+  teams_limit?: number | null;
+  /**
+   * TeamsOwned counts the TeamView teams the caller owns, as the create
+   * limit counts them.
+   */
+  teams_owned: number;
+}
+
+export enum ServicesTeamviewMyStatus {
+  TeamviewMyStatusNone = "none",
+  TeamviewMyStatusPending = "pending",
+  TeamviewMyStatusActive = "active",
+  TeamviewMyStatusDeclined = "declined",
+  TeamviewMyStatusRevoked = "revoked",
+}
+
+export interface ServicesTeamviewOverlay {
+  /** Only on annotationText and simpleTag: the label. */
+  extendData?: object;
+  id: string;
+  name: string;
+  points?: ServicesTeamviewOverlayPoint[];
+  styles?: object;
+}
+
+export interface ServicesTeamviewOverlayPoint {
+  dataIndex?: number;
+  timestamp?: number;
+  value?: number;
+}
+
+export interface ServicesTeamviewOwnTradeExtras {
+  /** Fees is the trade's commission. */
+  fees: string;
+  net_profit: string;
+  qty: string;
+  volume: string;
+}
+
+export interface ServicesTeamviewPlanLimit {
+  /** Plan is the membership slug; novice is the Free plan. */
+  plan: "novice" | "novice_plus" | "trader" | "pro";
+  /** Seats is how many Active members one team holds, the owner included. */
+  seats: number;
+  /** Teams is how many TeamView teams one owner can own; null = no limit. */
+  teams?: number | null;
+}
+
+export interface ServicesTeamviewProducerAck {
+  epoch: number;
+  seq: number;
+}
+
+export enum ServicesTeamviewRole {
+  TeamviewRoleOwner = "owner",
+  TeamviewRoleMember = "member",
+}
+
+export interface ServicesTeamviewSSEEventCatalog {
+  "team-alert"?: ServicesTeamAlertSSEPayload;
+  "team-drawing"?: ServicesTeamDrawingSSEPayload;
+  "team-drawing-op"?: ServicesTeamDrawingOpSSEPayload;
+  "team-members"?: ServicesTeamMembersSSEPayload;
+  "team-refresh"?: ServicesTeamRefreshSSEPayload;
+  "team-resync"?: ServicesTeamResyncSSEPayload;
+  "team-trade"?: ServicesTeamTradeSSEPayload;
+  "team-watch"?: ServicesTeamWatchSSEPayload;
+  "team-watch-ready"?: ServicesTeamWatchReadySSEPayload;
+}
+
+export interface ServicesTeamviewTeam {
+  id: number;
+  /**
+   * The team's image (a public path); absent: none, the client shows the
+   * name's initials.
+   */
+  image_url?: string;
+  /** Owner only, "" for members. */
+  invite_code: string;
+  /** Active members, the owner included. */
+  members_count: number;
+  name: string;
+  owner_id: number;
+  /**
+   * OwnerName is the owner's display name (an email-shaped name shows the
+   * masked account email); "" when the owner's account is gone.
+   */
+  owner_name: string;
+  /**
+   * OwnerPlan is the plan whose limits apply to the team (the owner's:
+   * admin roles read as pro, no plan as novice, the Free plan).
+   */
+  owner_plan: "novice" | "novice_plus" | "trader" | "pro";
+  /** Pending join requests; owner only, 0 for members. */
+  pending_count: number;
+  role: "owner" | "member";
+  /** Active members the owner's plan allows, the owner included. */
+  seats_limit: number;
+}
+
+export interface ServicesTeamviewTeamDetail {
+  members: ServicesTeamviewMember[];
+  team: ServicesTeamviewTeam;
+  /**
+   * ViewerGhost: the caller is an admin reading the team hidden and
+   * read-only (teamview:view_any, not a member); the rest is the member
+   * view. Always false for the owner and members.
+   */
+  viewer_ghost: boolean;
+}
+
+export interface ServicesTeamviewTrade {
+  api_key_id: number;
+  /** CloseTime is 0 while the trade is open. */
+  close_time: number;
+  /**
+   * Coin is the trade's coin, TeamView's key across exchanges
+   * (TeamviewCoin of exchange_id and symbol): HL ETHUSDC, Kraken futures
+   * ETHUSD and Binance ETHUSDT are all ETH; ETHBTC stays ETHBTC. With Spot
+   * it says which chart the trade belongs to (GET /exchanges/markets rows
+   * carry the same coin).
+   */
+  coin: string;
+  entry_price: string;
+  /** ExchangeID is the key's own exchange id. */
+  exchange_id: ServicesExchangeID;
+  /** ExitPrice is the average exit price, 0 while open. */
+  exit_price: string;
+  /**
+   * Fills are the trade's fills by time, its first and last 500: on the
+   * rows of the coin and market type the trades read asked for (`coin`,
+   * `spot`) and on every
+   * team-trade of a trade that is not deleted; [] when it has none. Time,
+   * price and side only, never a size. Absent from a team-trade sent by a
+   * node of an older release (deploy window): keep the fills you have.
+   */
+  fills?: ServicesTeamviewTradeFill[];
+  /**
+   * FillsTrimmed: this row's fills were cut to fit the page's fills
+   * budget (50,000): its first and last few only. The trade detail has
+   * them all.
+   */
+  fills_trimmed?: boolean;
+  id: number;
+  /** IsInverse is true for a position sized in USD contracts. */
+  is_inverse: boolean;
+  /**
+   * Key is "<user_id>:<id>": trade ids are shard-local, the pair is the
+   * trade's identity.
+   */
+  key: string;
+  /** Leverage is 0 for a viewer on the novice plan, as on the trades list. */
+  leverage: string;
+  /** NetProfit is the stored net profit; on the caller's own rows only. */
+  net_profit?: string;
+  open_time: number;
+  percent: string;
+  /**
+   * RealExchangeID is the exchange the key trades on, the one to open a
+   * market on.
+   */
+  real_exchange_id: ServicesExchangeID;
+  /**
+   * RealizedAvgExit is the average price of the exits so far while open; 0
+   * when none, and 0 once closed (see ExitPrice).
+   */
+  realized_avg_exit: string;
+  /**
+   * RemainingFraction is the part of the position still open, 0..1; 0 once
+   * closed.
+   */
+  remaining_fraction: string;
+  /**
+   * Rev is the trade's database revision (trades.tv_rev): a higher rev is
+   * newer.
+   */
+  rev: number;
+  side: ServicesTradeSide;
+  /**
+   * Spot is true for a trade on a spot venue (Kraken spot margin
+   * included), false for perps and futures.
+   */
+  spot: boolean;
+  symbol: string;
+  user_id: number;
+}
+
+export interface ServicesTeamviewTradeDetail {
+  /** Fills are the trade's fills by time (funding rows left out). */
+  fills: ServicesTeamviewFill[];
+  /** Own is set on the caller's own trade only. */
+  own?: ServicesTeamviewOwnTradeExtras;
+  trade: ServicesTeamviewTrade;
+  /**
+   * TradeExtra is the trade's stored screener values, as on the trades list:
+   * premium values are 0 for a viewer on the novice plan; omitted when none.
+   */
+  trade_extra?: ServicesTradeExtra;
+}
+
+export enum ServicesTeamviewTradeEventKind {
+  TeamviewTradeOpened = "opened",
+  TeamviewTradeUpdated = "updated",
+  TeamviewTradeClosed = "closed",
+  TeamviewTradeDeleted = "deleted",
+}
+
+export interface ServicesTeamviewTradeFill {
+  price: string;
+  side: "BUY" | "SELL";
+  /** Time is the fill time (unix ms). */
+  time: number;
+}
+
+export interface ServicesTeamviewTradesResponse {
+  /** Cursor asks the next page of the same selection; absent on the last. */
+  cursor?: string;
+  /**
+   * Members are the Active members the rows belong to (the one asked for
+   * with user_id; solo: the caller).
+   */
+  members: ServicesTeamviewMember[];
+  /** Trades are ordered by (open_time, user_id, id). */
+  trades: ServicesTeamviewTrade[];
+  /**
+   * Truncated is true when more than TeamviewTradesMaxRows trades matched:
+   * the selection is the ones nearest the window centre. The same on every
+   * page.
+   */
+  truncated: boolean;
+  /**
+   * Useq is each member's delivery watermark (by user id), read before the
+   * first page; the same on every page.
+   */
+  useq: Record<string, number>;
+}
+
+export interface ServicesTeamviewWatchLease {
+  /** Unix ms the watch expires without a heartbeat; 0 when it watches nothing. */
+  expires_at: number;
+  tab_id: string;
+  /** A team id, "me", or null when the tab watches nothing. */
+  team_id?: number;
 }
 
 export interface ServicesTelegramConnect {
@@ -5671,6 +6455,18 @@ export interface ServicesTelegramConnect {
 }
 
 export interface ServicesTickerFilters {
+  /** Dated marks a dated (delivery/quarterly) future, not a perpetual. */
+  Dated?: boolean;
+  /**
+   * Inactive marks a market that cannot trade at all (pre-launch,
+   * delisted, settling, closed). A missing status is not Inactive.
+   */
+  Inactive?: boolean;
+  /**
+   * NonCrypto marks a market whose underlying is not crypto: a stock,
+   * ETF, commodity, forex pair or prediction outcome.
+   */
+  NonCrypto?: boolean;
   baseCurrency?: string;
   decimalsMax?: number;
   /**
@@ -6348,6 +7144,37 @@ export enum ServicesTradeTimeColumn {
   TradeCloseTime = "close_time",
 }
 
+export interface ServicesTraderviewWatch {
+  /**
+   * Coin and Spot are the watch's identity, as trades and markets carry
+   * them (TeamviewCoin, TeamviewSpot).
+   */
+  coin: string;
+  /**
+   * CreatedAt is when it was watched (unix ms); watching it again
+   * refreshes it.
+   */
+  created_at: number;
+  /**
+   * ExchangeID and Symbol are the market the coin was watched from: the
+   * one the chart opens.
+   */
+  exchange_id: ServicesExchangeID;
+  spot: boolean;
+  symbol: string;
+}
+
+export interface ServicesTraderviewWatchList {
+  /**
+   * Rev counts the user's watch changes: a list with a higher rev is
+   * newer; 0 = never changed.
+   */
+  rev: number;
+  user_id: number;
+  /** Watches, newest first; [] when none. */
+  watches: ServicesTraderviewWatch[];
+}
+
 export interface ServicesTradesListPagination {
   /**
    * @min 1
@@ -6934,6 +7761,39 @@ export enum ServicesWidgetType2 {
   WidgetType2TreeMap = "treemap",
   WidgetType2Bubble = "bubble",
   WidgetType2CandleStick = "candlestick",
+}
+
+export interface ServicesWindowTrade {
+  api_key_id: number;
+  /** CloseTime is 0 while the trade is open. */
+  close_time: number;
+  /**
+   * ExchangeID is the key's own exchange (a Tiger / WLC or Bybit demo id
+   * stays as is).
+   */
+  exchange_id: ServicesExchangeID;
+  id: number;
+  /** KeyDeleted is true when the key was deleted; its trades stay. */
+  key_deleted: boolean;
+  key_name: string;
+  /**
+   * NetProfit is the stored net profit: for an open trade, what it has
+   * realized so far, not its live unrealized P&L.
+   */
+  net_profit: string;
+  open_time: number;
+  /**
+   * RealExchangeID is the exchange the key trades on
+   * (ExchangeID.GetUnderlyingExchangeID), the one to open a market on.
+   */
+  real_exchange_id: ServicesExchangeID;
+  symbol: string;
+  /**
+   * TradeExtra is the trade's screener values, as on the trades list
+   * (Trade.TradeExtra); omitted when the trade has none stored. On the
+   * novice plan the premium values are zeroed (TradeExtra.HidePremiumData).
+   */
+  trade_extra?: ServicesTradeExtra;
 }
 
 export interface ServicesTransactionProrationContribution {

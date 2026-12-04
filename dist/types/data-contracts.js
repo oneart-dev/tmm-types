@@ -365,12 +365,12 @@ export var ServicesTagCategoryScope;
 })(ServicesTagCategoryScope || (ServicesTagCategoryScope = {}));
 export var ServicesTagColumn;
 (function (ServicesTagColumn) {
+    ServicesTagColumn[ServicesTagColumn["TagCategoryCustomMin"] = 10] = "TagCategoryCustomMin";
+    ServicesTagColumn[ServicesTagColumn["TagCategoryCustomMax"] = 127] = "TagCategoryCustomMax";
     ServicesTagColumn[ServicesTagColumn["TagColumnAny"] = 0] = "TagColumnAny";
     ServicesTagColumn[ServicesTagColumn["TagColumnEntryReason"] = 1] = "TagColumnEntryReason";
     ServicesTagColumn[ServicesTagColumn["TagColumnExitReason"] = 2] = "TagColumnExitReason";
     ServicesTagColumn[ServicesTagColumn["TagColumnConclusion"] = 3] = "TagColumnConclusion";
-    ServicesTagColumn[ServicesTagColumn["TagCategoryCustomMin"] = 10] = "TagCategoryCustomMin";
-    ServicesTagColumn[ServicesTagColumn["TagCategoryCustomMax"] = 127] = "TagCategoryCustomMax";
 })(ServicesTagColumn || (ServicesTagColumn = {}));
 export var ServicesTeamMemberShowPnl;
 (function (ServicesTeamMemberShowPnl) {
@@ -411,6 +411,32 @@ export var ServicesTeamTopType;
     ServicesTeamTopType["TeamTopTypePercent"] = "percent";
     ServicesTeamTopType["TeamTopTypeVolume"] = "volume";
 })(ServicesTeamTopType || (ServicesTeamTopType = {}));
+export var ServicesTeamviewMemberStatus;
+(function (ServicesTeamviewMemberStatus) {
+    ServicesTeamviewMemberStatus["TeamviewMemberStatusActive"] = "active";
+    ServicesTeamviewMemberStatus["TeamviewMemberStatusPending"] = "pending";
+    ServicesTeamviewMemberStatus["TeamviewMemberStatusDeclined"] = "declined";
+})(ServicesTeamviewMemberStatus || (ServicesTeamviewMemberStatus = {}));
+export var ServicesTeamviewMyStatus;
+(function (ServicesTeamviewMyStatus) {
+    ServicesTeamviewMyStatus["TeamviewMyStatusNone"] = "none";
+    ServicesTeamviewMyStatus["TeamviewMyStatusPending"] = "pending";
+    ServicesTeamviewMyStatus["TeamviewMyStatusActive"] = "active";
+    ServicesTeamviewMyStatus["TeamviewMyStatusDeclined"] = "declined";
+    ServicesTeamviewMyStatus["TeamviewMyStatusRevoked"] = "revoked";
+})(ServicesTeamviewMyStatus || (ServicesTeamviewMyStatus = {}));
+export var ServicesTeamviewRole;
+(function (ServicesTeamviewRole) {
+    ServicesTeamviewRole["TeamviewRoleOwner"] = "owner";
+    ServicesTeamviewRole["TeamviewRoleMember"] = "member";
+})(ServicesTeamviewRole || (ServicesTeamviewRole = {}));
+export var ServicesTeamviewTradeEventKind;
+(function (ServicesTeamviewTradeEventKind) {
+    ServicesTeamviewTradeEventKind["TeamviewTradeOpened"] = "opened";
+    ServicesTeamviewTradeEventKind["TeamviewTradeUpdated"] = "updated";
+    ServicesTeamviewTradeEventKind["TeamviewTradeClosed"] = "closed";
+    ServicesTeamviewTradeEventKind["TeamviewTradeDeleted"] = "deleted";
+})(ServicesTeamviewTradeEventKind || (ServicesTeamviewTradeEventKind = {}));
 export var ServicesTopLeague;
 (function (ServicesTopLeague) {
     ServicesTopLeague[ServicesTopLeague["TopLeagueMoon"] = 1] = "TopLeagueMoon";

@@ -117,6 +117,10 @@ export interface ControllersApiSuccessArrayServicesLeaguePointCheckPublicItem {
     data?: ServicesLeaguePointCheckPublicItem[];
     status?: ControllersResponseStatusMessage;
 }
+export interface ControllersApiSuccessArrayServicesMarket {
+    data?: ServicesMarket[];
+    status?: ControllersResponseStatusMessage;
+}
 export interface ControllersApiSuccessArrayServicesOrder {
     data?: ServicesOrder[];
     status?: ControllersResponseStatusMessage;
@@ -139,6 +143,22 @@ export interface ControllersApiSuccessArrayServicesTag {
 }
 export interface ControllersApiSuccessArrayServicesTeamTopData {
     data?: ServicesTeamTopData[];
+    status?: ControllersResponseStatusMessage;
+}
+export interface ControllersApiSuccessArrayServicesTeamviewAlert {
+    data?: ServicesTeamviewAlert[];
+    status?: ControllersResponseStatusMessage;
+}
+export interface ControllersApiSuccessArrayServicesTeamviewMemberDrawings {
+    data?: ServicesTeamviewMemberDrawings[];
+    status?: ControllersResponseStatusMessage;
+}
+export interface ControllersApiSuccessArrayServicesTeamviewTeam {
+    data?: ServicesTeamviewTeam[];
+    status?: ControllersResponseStatusMessage;
+}
+export interface ControllersApiSuccessArrayServicesTraderviewWatchList {
+    data?: ServicesTraderviewWatchList[];
     status?: ControllersResponseStatusMessage;
 }
 export interface ControllersApiSuccessArrayServicesTransaction {
@@ -321,6 +341,50 @@ export interface ControllersApiSuccessServicesTeamWithStatsAndMember {
     data?: ServicesTeamWithStatsAndMember;
     status?: ControllersResponseStatusMessage;
 }
+export interface ControllersApiSuccessServicesTeamviewAlert {
+    data?: ServicesTeamviewAlert;
+    status?: ControllersResponseStatusMessage;
+}
+export interface ControllersApiSuccessServicesTeamviewAlertsUnseen {
+    data?: ServicesTeamviewAlertsUnseen;
+    status?: ControllersResponseStatusMessage;
+}
+export interface ControllersApiSuccessServicesTeamviewInvite {
+    data?: ServicesTeamviewInvite;
+    status?: ControllersResponseStatusMessage;
+}
+export interface ControllersApiSuccessServicesTeamviewLimitsResponse {
+    data?: ServicesTeamviewLimitsResponse;
+    status?: ControllersResponseStatusMessage;
+}
+export interface ControllersApiSuccessServicesTeamviewSSEEventCatalog {
+    data?: ServicesTeamviewSSEEventCatalog;
+    status?: ControllersResponseStatusMessage;
+}
+export interface ControllersApiSuccessServicesTeamviewTeam {
+    data?: ServicesTeamviewTeam;
+    status?: ControllersResponseStatusMessage;
+}
+export interface ControllersApiSuccessServicesTeamviewTeamDetail {
+    data?: ServicesTeamviewTeamDetail;
+    status?: ControllersResponseStatusMessage;
+}
+export interface ControllersApiSuccessServicesTeamviewTradeDetail {
+    data?: ServicesTeamviewTradeDetail;
+    status?: ControllersResponseStatusMessage;
+}
+export interface ControllersApiSuccessServicesTeamviewTradesResponse {
+    data?: ServicesTeamviewTradesResponse;
+    status?: ControllersResponseStatusMessage;
+}
+export interface ControllersApiSuccessServicesTeamviewWatchLease {
+    data?: ServicesTeamviewWatchLease;
+    status?: ControllersResponseStatusMessage;
+}
+export interface ControllersApiSuccessServicesTraderviewWatchList {
+    data?: ServicesTraderviewWatchList;
+    status?: ControllersResponseStatusMessage;
+}
 export interface ControllersApiSuccessServicesTransactionQuote {
     data?: ServicesTransactionQuote;
     status?: ControllersResponseStatusMessage;
@@ -452,6 +516,22 @@ export interface ControllersFilterPresetsListResponse {
 }
 export interface ControllersFleetSetTargetVersionForm {
     version?: string;
+}
+export interface ControllersGlobalChartConflictResponse {
+    code?: string;
+    data: string;
+    message?: string;
+    status?: ControllersResponseStatusMessage;
+    version: number;
+}
+export interface ControllersGlobalChartDataResponse {
+    data: string;
+    status?: ControllersResponseStatusMessage;
+    version: number;
+}
+export interface ControllersGlobalChartSaveResponse {
+    status?: ControllersResponseStatusMessage;
+    version: number;
 }
 export interface ControllersHotCoins {
     "15M"?: string[];
@@ -767,6 +847,11 @@ export interface ControllersWidgetUpdateResponse {
     serverData?: string;
     status?: ControllersResponseStatusMessage;
 }
+export interface ControllersWindowTradesResponse {
+    data: ServicesWindowTrade[];
+    status?: ControllersResponseStatusMessage;
+    truncated: boolean;
+}
 export interface DtoAPIKeyUpdateColorForm {
     color?: string;
 }
@@ -1064,9 +1149,21 @@ export interface DtoFilterPresetCreateForm {
     name: string;
     preset: string;
 }
+export interface DtoGlobalChartChangesForm {
+    base_version: number;
+    epoch: number;
+    last_seq: number;
+    producer_id: string;
+    removed?: string[];
+    upserts?: object[];
+}
 export interface DtoGlobalChartDataForm {
-    api_key_id: number;
+    api_key_id?: number;
     data?: string;
+    epoch?: number;
+    last_seq?: number;
+    producer_id?: string;
+    version?: number;
 }
 export interface DtoLoginCredentials {
     email: string;
@@ -1284,6 +1381,44 @@ export interface DtoTeamUpdateForm {
     name: string;
     status: 1 | 2;
 }
+export interface DtoTeamviewAlertForm {
+    exchange_ids: number[];
+    note?: string;
+    notify: boolean;
+    symbol: string;
+}
+export interface DtoTeamviewAlertsSeenForm {
+    alert_ids: number[];
+}
+export interface DtoTeamviewColorForm {
+    color: "amber" | "sky" | "violet" | "pink" | "teal" | "orange" | "blue" | "sand" | "indigo" | "slate";
+}
+export interface DtoTeamviewCreateForm {
+    image_file_ids?: number[];
+    name: string;
+}
+export interface DtoTeamviewDrawingOpForm {
+    id?: string;
+    kind: "upsert" | "delete" | "preview" | "reset";
+    overlay?: object;
+}
+export interface DtoTeamviewDrawingOpsForm {
+    epoch: number;
+    ops: DtoTeamviewDrawingOpForm[];
+    producer_id: string;
+    seq: number;
+    symbol: string;
+}
+export interface DtoTeamviewInviteEmailForm {
+    email: string;
+}
+export interface DtoTeamviewMemberStatusForm {
+    status: "active" | "declined";
+}
+export interface DtoTeamviewWatchForm {
+    tab_id: string;
+    team_id?: number;
+}
 export type DtoTelegramConnectForm = object;
 export interface DtoTicketQuickCreateForm {
     image_file_ids?: number[];
@@ -1437,6 +1572,10 @@ export interface DtoTradeUpdateTagsBulkForm {
 export interface DtoTradeUpdateTagsForm {
     column?: number;
     tags?: DtoTagForm[];
+}
+export interface DtoTraderviewWatchForm {
+    exchange_id: number;
+    symbol: string;
 }
 export interface DtoTradesCategoryForm {
     category_id?: number;
@@ -2393,6 +2532,17 @@ export declare enum ServicesLocale {
     LocaleId = "id",
     LocaleZh = "zh"
 }
+export interface ServicesMarket {
+    base: string;
+    coin: string;
+    decimals_max: number;
+    exchange_id: ServicesExchangeID;
+    instrument_id?: string;
+    kind: "spot" | "perp";
+    quote: string;
+    symbol: string;
+    tick_size: string;
+}
 export interface ServicesMarketLimits {
     candles?: number;
     prices?: number;
@@ -3094,12 +3244,12 @@ export declare enum ServicesTagCategoryScope {
     TagCategoryScopeNote = 2
 }
 export declare enum ServicesTagColumn {
+    TagCategoryCustomMin = 10,
+    TagCategoryCustomMax = 127,
     TagColumnAny = 0,
     TagColumnEntryReason = 1,
     TagColumnExitReason = 2,
-    TagColumnConclusion = 3,
-    TagCategoryCustomMin = 10,
-    TagCategoryCustomMax = 127
+    TagColumnConclusion = 3
 }
 export interface ServicesTagFilterGroup {
     column?: number;
@@ -3118,6 +3268,26 @@ export interface ServicesTeam {
     status?: ServicesTeamStatus;
     updated_at?: string;
     user_id?: number;
+}
+export interface ServicesTeamAlertSSEPayload {
+    alert: ServicesTeamviewAlert;
+    team_id: number;
+}
+export interface ServicesTeamDrawingOpSSEPayload {
+    epoch: number;
+    ops: ServicesTeamviewDrawingOp[];
+    producer_id: string;
+    seq: number;
+    symbol: string;
+    team_id: number;
+    user_id: number;
+}
+export interface ServicesTeamDrawingSSEPayload {
+    persisted: Record<string, ServicesTeamviewProducerAck>;
+    symbol: string;
+    team_id: number;
+    user_id: number;
+    version: number;
 }
 export interface ServicesTeamMember {
     created_at?: string;
@@ -3141,9 +3311,19 @@ export declare enum ServicesTeamMemberStatus {
     TeamMemberStatusDeclined = 3,
     TeamMemberStatusRevoked = 4
 }
+export interface ServicesTeamMembersSSEPayload {
+    team_id: number;
+}
+export interface ServicesTeamRefreshSSEPayload {
+    team_id: number;
+    user_id: number;
+}
 export declare enum ServicesTeamRequiredShowPnl {
     TeamRequiredShowPnlNo = 1,
     TeamRequiredShowPnlYes = 2
+}
+export interface ServicesTeamResyncSSEPayload {
+    team_id: number;
 }
 export declare enum ServicesTeamStatus {
     TeamStatusPublic = 1,
@@ -3175,6 +3355,22 @@ export declare enum ServicesTeamTopType {
     TeamTopTypePercent = "percent",
     TeamTopTypeVolume = "volume"
 }
+export interface ServicesTeamTradeSSEPayload {
+    kind: "opened" | "updated" | "closed" | "deleted";
+    team_id: number;
+    trade: ServicesTeamviewTrade;
+    useq: number;
+}
+export interface ServicesTeamWatchReadySSEPayload {
+    tab_id: string;
+    team_id: number;
+}
+export interface ServicesTeamWatchSSEPayload {
+    rev: number;
+    team_id: number;
+    user_id: number;
+    watches: ServicesTraderviewWatch[];
+}
 export interface ServicesTeamWithStatsAndMember {
     active_members_count?: number;
     created_at?: string;
@@ -3190,6 +3386,205 @@ export interface ServicesTeamWithStatsAndMember {
     status?: ServicesTeamStatus;
     updated_at?: string;
     user_id?: number;
+}
+export interface ServicesTeamviewAlert {
+    created_at: number;
+    exchange_ids: ServicesExchangeID[];
+    id: number;
+    note: string;
+    notify: boolean;
+    seen: boolean;
+    symbol: string;
+    team_id: number;
+    user_color: string;
+    user_id: number;
+    user_name: string;
+}
+export interface ServicesTeamviewAlertsUnseen {
+    count: number;
+}
+export interface ServicesTeamviewDrawingChange {
+    id: string;
+    op: "upsert" | "delete";
+    overlay?: ServicesTeamviewOverlay;
+    version: number;
+}
+export interface ServicesTeamviewDrawingOp {
+    id?: string;
+    kind: "upsert" | "delete" | "preview" | "reset";
+    overlay?: ServicesTeamviewOverlay;
+}
+export interface ServicesTeamviewFill {
+    price: string;
+    qty?: string;
+    side: ServicesOrderSide;
+    time: number;
+}
+export interface ServicesTeamviewInvite {
+    member_colors: string[];
+    members_count: number;
+    my_status: "none" | "pending" | "active" | "declined" | "revoked";
+    owner_name: string;
+    team_id: number;
+    team_image_url?: string;
+    team_name: string;
+}
+export interface ServicesTeamviewLimitsResponse {
+    mine: ServicesTeamviewMyLimits;
+    plans: ServicesTeamviewPlanLimit[];
+}
+export interface ServicesTeamviewMember {
+    avatar_url?: string;
+    color: string;
+    is_owner: boolean;
+    joined_at: number;
+    last_trade_at: number;
+    masked_email?: string;
+    name: string;
+    open_trades: number;
+    open_trades_useq: number;
+    removed_at?: number;
+    requested_at: number;
+    status: "active" | "pending" | "declined";
+    user_id: number;
+}
+export interface ServicesTeamviewMemberDrawings {
+    changes?: ServicesTeamviewDrawingChange[];
+    full?: string;
+    persisted: Record<string, ServicesTeamviewProducerAck>;
+    user_id: number;
+    version: number;
+}
+export declare enum ServicesTeamviewMemberStatus {
+    TeamviewMemberStatusActive = "active",
+    TeamviewMemberStatusPending = "pending",
+    TeamviewMemberStatusDeclined = "declined"
+}
+export interface ServicesTeamviewMyLimits {
+    plan: "novice" | "novice_plus" | "trader" | "pro";
+    teams_limit?: number | null;
+    teams_owned: number;
+}
+export declare enum ServicesTeamviewMyStatus {
+    TeamviewMyStatusNone = "none",
+    TeamviewMyStatusPending = "pending",
+    TeamviewMyStatusActive = "active",
+    TeamviewMyStatusDeclined = "declined",
+    TeamviewMyStatusRevoked = "revoked"
+}
+export interface ServicesTeamviewOverlay {
+    extendData?: object;
+    id: string;
+    name: string;
+    points?: ServicesTeamviewOverlayPoint[];
+    styles?: object;
+}
+export interface ServicesTeamviewOverlayPoint {
+    dataIndex?: number;
+    timestamp?: number;
+    value?: number;
+}
+export interface ServicesTeamviewOwnTradeExtras {
+    fees: string;
+    net_profit: string;
+    qty: string;
+    volume: string;
+}
+export interface ServicesTeamviewPlanLimit {
+    plan: "novice" | "novice_plus" | "trader" | "pro";
+    seats: number;
+    teams?: number | null;
+}
+export interface ServicesTeamviewProducerAck {
+    epoch: number;
+    seq: number;
+}
+export declare enum ServicesTeamviewRole {
+    TeamviewRoleOwner = "owner",
+    TeamviewRoleMember = "member"
+}
+export interface ServicesTeamviewSSEEventCatalog {
+    "team-alert"?: ServicesTeamAlertSSEPayload;
+    "team-drawing"?: ServicesTeamDrawingSSEPayload;
+    "team-drawing-op"?: ServicesTeamDrawingOpSSEPayload;
+    "team-members"?: ServicesTeamMembersSSEPayload;
+    "team-refresh"?: ServicesTeamRefreshSSEPayload;
+    "team-resync"?: ServicesTeamResyncSSEPayload;
+    "team-trade"?: ServicesTeamTradeSSEPayload;
+    "team-watch"?: ServicesTeamWatchSSEPayload;
+    "team-watch-ready"?: ServicesTeamWatchReadySSEPayload;
+}
+export interface ServicesTeamviewTeam {
+    id: number;
+    image_url?: string;
+    invite_code: string;
+    members_count: number;
+    name: string;
+    owner_id: number;
+    owner_name: string;
+    owner_plan: "novice" | "novice_plus" | "trader" | "pro";
+    pending_count: number;
+    role: "owner" | "member";
+    seats_limit: number;
+}
+export interface ServicesTeamviewTeamDetail {
+    members: ServicesTeamviewMember[];
+    team: ServicesTeamviewTeam;
+    viewer_ghost: boolean;
+}
+export interface ServicesTeamviewTrade {
+    api_key_id: number;
+    close_time: number;
+    coin: string;
+    entry_price: string;
+    exchange_id: ServicesExchangeID;
+    exit_price: string;
+    fills?: ServicesTeamviewTradeFill[];
+    fills_trimmed?: boolean;
+    id: number;
+    is_inverse: boolean;
+    key: string;
+    leverage: string;
+    net_profit?: string;
+    open_time: number;
+    percent: string;
+    real_exchange_id: ServicesExchangeID;
+    realized_avg_exit: string;
+    remaining_fraction: string;
+    rev: number;
+    side: ServicesTradeSide;
+    spot: boolean;
+    symbol: string;
+    user_id: number;
+}
+export interface ServicesTeamviewTradeDetail {
+    fills: ServicesTeamviewFill[];
+    own?: ServicesTeamviewOwnTradeExtras;
+    trade: ServicesTeamviewTrade;
+    trade_extra?: ServicesTradeExtra;
+}
+export declare enum ServicesTeamviewTradeEventKind {
+    TeamviewTradeOpened = "opened",
+    TeamviewTradeUpdated = "updated",
+    TeamviewTradeClosed = "closed",
+    TeamviewTradeDeleted = "deleted"
+}
+export interface ServicesTeamviewTradeFill {
+    price: string;
+    side: "BUY" | "SELL";
+    time: number;
+}
+export interface ServicesTeamviewTradesResponse {
+    cursor?: string;
+    members: ServicesTeamviewMember[];
+    trades: ServicesTeamviewTrade[];
+    truncated: boolean;
+    useq: Record<string, number>;
+}
+export interface ServicesTeamviewWatchLease {
+    expires_at: number;
+    tab_id: string;
+    team_id?: number;
 }
 export interface ServicesTelegramConnect {
     api_keys?: number[];
@@ -3216,6 +3611,9 @@ export interface ServicesTelegramConnect {
     username?: string;
 }
 export interface ServicesTickerFilters {
+    Dated?: boolean;
+    Inactive?: boolean;
+    NonCrypto?: boolean;
     baseCurrency?: string;
     decimalsMax?: number;
     display_name?: string;
@@ -3738,6 +4136,18 @@ export declare enum ServicesTradeTimeColumn {
     TradeOpenTime = "open_time",
     TradeCloseTime = "close_time"
 }
+export interface ServicesTraderviewWatch {
+    coin: string;
+    created_at: number;
+    exchange_id: ServicesExchangeID;
+    spot: boolean;
+    symbol: string;
+}
+export interface ServicesTraderviewWatchList {
+    rev: number;
+    user_id: number;
+    watches: ServicesTraderviewWatch[];
+}
 export interface ServicesTradesListPagination {
     current_page?: number;
     data?: ServicesTrade[];
@@ -4148,6 +4558,19 @@ export declare enum ServicesWidgetType2 {
     WidgetType2TreeMap = "treemap",
     WidgetType2Bubble = "bubble",
     WidgetType2CandleStick = "candlestick"
+}
+export interface ServicesWindowTrade {
+    api_key_id: number;
+    close_time: number;
+    exchange_id: ServicesExchangeID;
+    id: number;
+    key_deleted: boolean;
+    key_name: string;
+    net_profit: string;
+    open_time: number;
+    real_exchange_id: ServicesExchangeID;
+    symbol: string;
+    trade_extra?: ServicesTradeExtra;
 }
 export interface ServicesTransactionProrationContribution {
     amount?: string;

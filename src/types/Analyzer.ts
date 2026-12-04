@@ -14,8 +14,8 @@ import {
   ControllersAnalyzerWeekResponse,
   ControllersApiErrorResponse,
   ControllersApiSuccessResponse,
-  ControllersApiSuccessString,
   ControllersApiWarningResponse,
+  ControllersGlobalChartDataResponse,
   ControllersUnauthorizedResponse,
   ControllersWeekListResponse,
   DtoAnalyzerNoteForm,
@@ -494,7 +494,7 @@ export class Analyzer<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description Retrieves user-created drawings for a specific chart symbol.
+   * @description Retrieves user-created drawings for a specific chart symbol, plus the `version` they are at (0 when nothing is saved). Send that version with the next save (POST /trades/global/{ticker}/save-chart).
    *
    * @tags analyzer
    * @name ChartDataCreate
@@ -504,7 +504,7 @@ export class Analyzer<SecurityDataType = unknown> extends HttpClient<SecurityDat
    */
   chartDataCreate = (symbol: string, params: RequestParams = {}) =>
     this.request<
-      ControllersApiSuccessString,
+      ControllersGlobalChartDataResponse,
       | ServicesValidationErrorResponse
       | ControllersUnauthorizedResponse
       | ControllersApiWarningResponse

@@ -53,6 +53,15 @@ export class Trades extends HttpClient {
             format: "json",
             ...params,
         });
+        this.chartWindowList = (query, params = {}) => this.request({
+            path: `/trades/chart-window`,
+            method: "GET",
+            query: query,
+            secure: true,
+            type: ContentType.Json,
+            format: "json",
+            ...params,
+        });
         this.dayOrdersList = (query, params = {}) => this.request({
             path: `/trades/day/orders`,
             method: "GET",
@@ -70,8 +79,17 @@ export class Trades extends HttpClient {
             type: ContentType.Json,
             ...params,
         });
-        this.globalSaveChartCreate = (id, ticker, payload, params = {}) => this.request({
+        this.globalSaveChartCreate = (ticker, payload, params = {}) => this.request({
             path: `/trades/global/${ticker}/save-chart`,
+            method: "POST",
+            body: payload,
+            secure: true,
+            type: ContentType.Json,
+            format: "json",
+            ...params,
+        });
+        this.globalSaveChartChangesCreate = (ticker, payload, params = {}) => this.request({
+            path: `/trades/global/${ticker}/save-chart-changes`,
             method: "POST",
             body: payload,
             secure: true,
@@ -230,6 +248,15 @@ export class Trades extends HttpClient {
             path: `/trades/update-notes`,
             method: "POST",
             body: payload,
+            secure: true,
+            type: ContentType.Json,
+            format: "json",
+            ...params,
+        });
+        this.windowTradesList = (query, params = {}) => this.request({
+            path: `/trades/window-trades`,
+            method: "GET",
+            query: query,
             secure: true,
             type: ContentType.Json,
             format: "json",

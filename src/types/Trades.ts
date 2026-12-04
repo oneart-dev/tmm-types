@@ -22,13 +22,17 @@ import {
   ControllersApiSuccessServicesTagCategory,
   ControllersApiSuccessString,
   ControllersApiWarningResponse,
+  ControllersGlobalChartConflictResponse,
+  ControllersGlobalChartSaveResponse,
   ControllersOrdersListResponse,
   ControllersPublicTradeGroupResponse,
   ControllersPublicTradeResponse,
   ControllersTagCategoriesResponse,
   ControllersTagsResponse,
   ControllersUnauthorizedResponse,
+  ControllersWindowTradesResponse,
   DtoCategoryListForm,
+  DtoGlobalChartChangesForm,
   DtoGlobalChartDataForm,
   DtoTagCategoryForm,
   DtoTagCategoryListForm,
@@ -47,6 +51,7 @@ import {
   DtoTradesMergeForm,
   ServicesTradeChartResponse,
   ServicesTradesListPagination,
+  ServicesValidationErrorResponse,
 } from "./data-contracts";
 import { ContentType, HttpClient, RequestParams } from "./http-client";
 
@@ -541,6 +546,44 @@ export class Trades<SecurityDataType = unknown> extends HttpClient<SecurityDataT
       },
     );
   /**
+   * @description Retrieves the user's trades and their orders for one exchange and up to two symbols that overlap the window: opened before `to` and closed after `from`, or still open. Every non-frozen key of the user on that exchange is included, including deleted keys (Tiger / WLC and Bybit demo keys count for their underlying exchange); no key gives an empty list. Independent of the open/close anchor setting. Oldest first. `to - from` is at most 31 days; at most 5000 trades (the newest), `truncated` is true when more exist. TraderView only: needs the `teamview` beta (admins pass), else 403 `beta_required`.
+   *
+   * @tags trades
+   * @name ChartWindowList
+   * @summary Get Trades Overlapping a Chart Window
+   * @request GET:/trades/chart-window
+   * @secure
+   */
+  chartWindowList = (
+    query: {
+      exchange_id: number;
+      from: number;
+      /**
+       * @maxItems 2
+       * @minItems 1
+       */
+      symbols: string[];
+      to: number;
+    },
+    params: RequestParams = {},
+  ) =>
+    this.request<
+      ControllersOrdersListResponse,
+      | ServicesValidationErrorResponse
+      | ControllersUnauthorizedResponse
+      | ControllersApiWarningResponse
+      | string
+      | ControllersApiErrorResponse
+    >({
+      path: `/trades/chart-window`,
+      method: "GET",
+      query: query,
+      secure: true,
+      type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+  /**
    * @description Retrieves the list of orders placed on a specific day.
    *
    * @tags trades
@@ -951,7 +994,7 @@ export class Trades<SecurityDataType = unknown> extends HttpClient<SecurityDataT
       ...params,
     });
   /**
-   * @description Saves chart drawings that apply globally to a specific ticker.
+   * @description Saves chart drawings that apply globally to a specific ticker. Send the `version` from the last load (POST /analyzer/{symbol}/chart-data) or save. If another save has moved the drawings since, nothing is written and the answer is 409 with the stored `data` and `version`. Without `version` the save overwrites. `api_key_id` is optional and ignored. TeamView: optional `producer_id` with `epoch` and `last_seq` acknowledges the saving tab's relayed drawing operations (409 `stale_producer_ack` when that tab already saved a newer pair); teammates then fetch the whole set once (the save is logged as a reset).
    *
    * @tags trades
    * @name GlobalSaveChartCreate
@@ -959,12 +1002,43 @@ export class Trades<SecurityDataType = unknown> extends HttpClient<SecurityDataT
    * @request POST:/trades/global/{ticker}/save-chart
    * @secure
    */
-  globalSaveChartCreate = (id: number, ticker: string, payload: DtoGlobalChartDataForm, params: RequestParams = {}) =>
+  globalSaveChartCreate = (ticker: string, payload: DtoGlobalChartDataForm, params: RequestParams = {}) =>
     this.request<
-      ControllersApiSuccessNoData,
-      ControllersUnauthorizedResponse | ControllersApiWarningResponse | string | ControllersApiErrorResponse
+      ControllersGlobalChartSaveResponse,
+      | ControllersUnauthorizedResponse
+      | ControllersGlobalChartConflictResponse
+      | ControllersApiWarningResponse
+      | string
+      | ControllersApiErrorResponse
     >({
       path: `/trades/global/${ticker}/save-chart`,
+      method: "POST",
+      body: payload,
+      secure: true,
+      type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Saves only what changed in the caller's global drawings for a ticker since `base_version` (the version of the last load or save): `upserts` replace the drawing with the same `id` in place or join the end, `removed` ids leave. At most 200 changes in all, an id at most once across both; a drawing is the chart's stored object (name, id of at most 64 characters, points, styles, extendData). The drawings move to `base_version + 1` and every change is logged there, so teammates fetch only the changes (`GET /teamview/teams/{id}/drawings`); `team-drawing` reaches them after the save commits. A save with no changes only acknowledges: the version stays. `producer_id`, `epoch` and `last_seq` acknowledge the saving tab's relayed operations (`POST /teamview/drawing-ops`) up to `last_seq` in `epoch`; they never move back. 409 `chart_version_conflict`: another save moved the drawings; the answer carries the stored `data` and `version`, as the full save's. 409 `needs_full_save`: the stored drawings are in an old format (an array, or a drawing without an id); save them once in full (`POST /trades/global/{ticker}/save-chart`), then send changes again. 409 `stale_producer_ack`: this tab already saved a newer (`epoch`, `last_seq`); nothing is written. 400 `too_many_drawing_changes`: over 200 changes; save the drawings in full instead. 413 when the drawings would exceed 2 MiB. Requires the `teamview` beta. Not on white-label (404).
+   *
+   * @tags trades, internal
+   * @name GlobalSaveChartChangesCreate
+   * @summary Save changes to Global Chart Drawings (TeamView)
+   * @request POST:/trades/global/{ticker}/save-chart-changes
+   * @secure
+   */
+  globalSaveChartChangesCreate = (ticker: string, payload: DtoGlobalChartChangesForm, params: RequestParams = {}) =>
+    this.request<
+      ControllersGlobalChartSaveResponse,
+      | ServicesValidationErrorResponse
+      | ControllersUnauthorizedResponse
+      | ControllersApiWarningResponse
+      | ControllersApiErrorResponse
+      | ControllersGlobalChartConflictResponse
+      | string
+    >({
+      path: `/trades/global/${ticker}/save-chart-changes`,
       method: "POST",
       body: payload,
       secure: true,
@@ -1366,6 +1440,38 @@ export class Trades<SecurityDataType = unknown> extends HttpClient<SecurityDataT
       path: `/trades/update-notes`,
       method: "POST",
       body: payload,
+      secure: true,
+      type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Retrieves one light row per trade of the user that overlaps the window: opened before `to` and closed after `from`, or still open — and opened at most 30 days before `from` (a trade held open longer than that before the window is left out). Every non-frozen key of the user on every exchange is included, including deleted keys; no key gives an empty list. On a plan with a history limit the window starts no earlier than the plan's history cutoff (a closed trade must have closed after it); a window wholly before the cutoff gives an empty list. No orders are loaded. Each row carries the trade's stored screener values (`trade_extra`, the same object as on `GET /trades`), omitted when the trade has none; on the novice plan the premium values are 0, as on `GET /trades`. Ordered by open time. `to - from` is at most 3 years; at most 5000 rows (the ones whose open time is nearest the window centre), `truncated` is true when more exist. TraderView only: needs the `teamview` beta (admins pass), else 403 `beta_required`.
+   *
+   * @tags trades
+   * @name WindowTradesList
+   * @summary Get Trades Overlapping a Window (light)
+   * @request GET:/trades/window-trades
+   * @secure
+   */
+  windowTradesList = (
+    query: {
+      from: number;
+      to: number;
+    },
+    params: RequestParams = {},
+  ) =>
+    this.request<
+      ControllersWindowTradesResponse,
+      | ServicesValidationErrorResponse
+      | ControllersUnauthorizedResponse
+      | ControllersApiWarningResponse
+      | string
+      | ControllersApiErrorResponse
+    >({
+      path: `/trades/window-trades`,
+      method: "GET",
+      query: query,
       secure: true,
       type: ContentType.Json,
       format: "json",

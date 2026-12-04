@@ -11,6 +11,8 @@
 
 import {
   ControllersApiErrorResponse,
+  ControllersApiSuccessArrayServicesMarket,
+  ControllersApiWarningResponse,
   ControllersExchangesListResponse,
   ControllersTickersLeanListResponse,
   ControllersTickersListResponse,
@@ -32,6 +34,27 @@ export class Exchanges<SecurityDataType = unknown> extends HttpClient<SecurityDa
   exchangesList = (params: RequestParams = {}) =>
     this.request<ControllersExchangesListResponse, ControllersUnauthorizedResponse | string>({
       path: `/exchanges`,
+      method: "GET",
+      secure: true,
+      type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Lists the listable markets of every exchange TraderView searches, without needing a connected API key. Inactive markets, dated futures, prediction outcomes and margin-tagged symbols are left out; stocks, pre-IPO, commodities and forex are listed. Sorted by exchange, then symbol. An exchange that cannot be read is left out. TraderView only: needs the `teamview` beta (admins pass), else 403 `beta_required`.
+   *
+   * @tags exchange
+   * @name MarketsList
+   * @summary Get Markets List
+   * @request GET:/exchanges/markets
+   * @secure
+   */
+  marketsList = (params: RequestParams = {}) =>
+    this.request<
+      ControllersApiSuccessArrayServicesMarket,
+      ControllersUnauthorizedResponse | ControllersApiWarningResponse | string | ControllersApiErrorResponse
+    >({
+      path: `/exchanges/markets`,
       method: "GET",
       secure: true,
       type: ContentType.Json,
