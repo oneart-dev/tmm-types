@@ -101,7 +101,7 @@ export class Team<SecurityDataType = unknown> extends HttpClient<SecurityDataTyp
       ...params,
     });
   /**
-   * @description Deletes a team.
+   * @description Deletes a team. A TeamView team is deleted by its owner only (403 for anyone else, an admin included); every member is told by `team-members`.
    *
    * @tags team
    * @name TeamDelete
