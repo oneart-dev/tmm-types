@@ -18,6 +18,13 @@ export class Candles extends HttpClient {
             format: "json",
             ...params,
         });
+        this.precisionList = (query, params = {}) => this.request({
+            path: `/candles/precision`,
+            method: "GET",
+            query: query,
+            format: "json",
+            ...params,
+        });
         this.sourcesList = (params = {}) => this.request({
             path: `/candles/sources`,
             method: "GET",

@@ -13,6 +13,7 @@ import {
   ControllersApiErrorResponse,
   ControllersApiSuccessServicesChartCandleSources,
   ControllersApiSuccessServicesChartCandles,
+  ControllersApiSuccessServicesChartPrecision,
   ControllersUnauthorizedResponse,
   ServicesValidationErrorResponse,
 } from "./data-contracts";
@@ -87,6 +88,33 @@ export class Candles<SecurityDataType = unknown> extends HttpClient<SecurityData
       query: query,
       secure: true,
       type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description The price decimals a chart draws a symbol with, read from the server's tickers cache. Never calls an exchange, so charts need no exchange request for precision. `precision` is the tick size's decimal count, or the exchange's decimals when it reports no tick size. 404 when the cache holds no row for the symbol: draw with a default.
+   *
+   * @tags candles
+   * @name PrecisionList
+   * @summary Chart price precision
+   * @request GET:/candles/precision
+   */
+  precisionList = (
+    query: {
+      /** Exchange ID (pseudo ids such as Tiger resolve to their venue) */
+      exchange_id: number;
+      /** Symbol as the venue lists it (e.g. BTCUSDT) */
+      symbol: string;
+    },
+    params: RequestParams = {},
+  ) =>
+    this.request<
+      ControllersApiSuccessServicesChartPrecision,
+      ServicesValidationErrorResponse | ControllersApiErrorResponse | string
+    >({
+      path: `/candles/precision`,
+      method: "GET",
+      query: query,
       format: "json",
       ...params,
     });

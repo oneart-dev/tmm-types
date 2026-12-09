@@ -1,4 +1,4 @@
-import { ControllersApiErrorResponse, ControllersApiSuccessServicesChartCandleSources, ControllersApiSuccessServicesChartCandles, ControllersUnauthorizedResponse, ServicesValidationErrorResponse } from "./data-contracts";
+import { ControllersApiErrorResponse, ControllersApiSuccessServicesChartCandleSources, ControllersApiSuccessServicesChartCandles, ControllersApiSuccessServicesChartPrecision, ControllersUnauthorizedResponse, ServicesValidationErrorResponse } from "./data-contracts";
 import { HttpClient, RequestParams } from "./http-client";
 export declare class Candles<SecurityDataType = unknown> extends HttpClient<SecurityDataType> {
     chartList: (query: {
@@ -16,6 +16,10 @@ export declare class Candles<SecurityDataType = unknown> extends HttpClient<Secu
         from?: number;
         to?: number;
     }, params?: RequestParams) => Promise<import("./http-client").HttpResponse<any[][], string | ControllersApiErrorResponse | ControllersUnauthorizedResponse>>;
+    precisionList: (query: {
+        exchange_id: number;
+        symbol: string;
+    }, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessServicesChartPrecision, string | ControllersApiErrorResponse | ServicesValidationErrorResponse>>;
     sourcesList: (params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessServicesChartCandleSources, string>>;
 }
 //# sourceMappingURL=Candles.d.ts.map

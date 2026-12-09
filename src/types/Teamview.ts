@@ -399,7 +399,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description Active members only. `color` is a palette token name. Teammates get a `team-members` event. Requires the `teamview` beta.
+   * @description Active members only. `color` is a palette token name; one another Active member has → 409 `color_taken` (a Pending member's does not block). Teammates get a `team-members` event. Requires the `teamview` beta.
    *
    * @tags teamview, internal
    * @name TeamsMeColorUpdate
@@ -425,7 +425,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description The owner sets any Active member's colour; a member only their own (403 otherwise, or when the member is not Active). `color` is a palette token name. Teammates get a `team-members` event. Requires the `teamview` beta.
+   * @description The owner sets any Active member's colour; a member only their own (403 otherwise, or when the member is not Active). `color` is a palette token name; one another Active member has → 409 `color_taken` (a Pending member's does not block). Teammates get a `team-members` event. Requires the `teamview` beta.
    *
    * @tags teamview, internal
    * @name TeamsMembersColorUpdate

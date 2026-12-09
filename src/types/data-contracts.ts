@@ -361,6 +361,12 @@ export interface ControllersApiSuccessServicesChartCandles {
   status?: ControllersResponseStatusMessage;
 }
 
+export interface ControllersApiSuccessServicesChartPrecision {
+  data?: ServicesChartPrecision;
+  /** @example "success" */
+  status?: ControllersResponseStatusMessage;
+}
+
 export interface ControllersApiSuccessServicesDashboard {
   data?: ServicesDashboard;
   /** @example "success" */
@@ -2871,7 +2877,37 @@ export interface DtoTeamviewAlertsSeenForm {
 
 export interface DtoTeamviewColorForm {
   /** @example "sky" */
-  color: "amber" | "sky" | "violet" | "pink" | "teal" | "orange" | "blue" | "sand" | "indigo" | "slate";
+  color:
+    | "amber"
+    | "sky"
+    | "violet"
+    | "pink"
+    | "teal"
+    | "orange"
+    | "blue"
+    | "sand"
+    | "indigo"
+    | "slate"
+    | "olive"
+    | "lilac"
+    | "salmon"
+    | "petrol"
+    | "clay"
+    | "mauve"
+    | "orchid"
+    | "mustard"
+    | "rust"
+    | "khaki"
+    | "cerulean"
+    | "blush"
+    | "periwinkle"
+    | "magenta"
+    | "tan"
+    | "lavender"
+    | "apricot"
+    | "lemon"
+    | "rose"
+    | "coral";
 }
 
 export interface DtoTeamviewCreateForm {
@@ -3984,6 +4020,19 @@ export interface ServicesChartCandles {
    * window inside coverage (no trades), not the end of data.
    */
   reached_start?: boolean;
+}
+
+export interface ServicesChartPrecision {
+  /**
+   * Precision is the price decimal count: the tick size's decimals, or the
+   * exchange's DecimalsMax when it reports no tick size.
+   */
+  precision: number;
+  /**
+   * TickSize is the price step as a decimal string ("0.01"); "0" when the
+   * exchange reports none.
+   */
+  tick_size: string;
 }
 
 export interface ServicesChatToolResultSSEPayload {

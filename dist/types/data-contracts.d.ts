@@ -241,6 +241,10 @@ export interface ControllersApiSuccessServicesChartCandles {
     data?: ServicesChartCandles;
     status?: ControllersResponseStatusMessage;
 }
+export interface ControllersApiSuccessServicesChartPrecision {
+    data?: ServicesChartPrecision;
+    status?: ControllersResponseStatusMessage;
+}
 export interface ControllersApiSuccessServicesDashboard {
     data?: ServicesDashboard;
     status?: ControllersResponseStatusMessage;
@@ -1391,7 +1395,7 @@ export interface DtoTeamviewAlertsSeenForm {
     alert_ids: number[];
 }
 export interface DtoTeamviewColorForm {
-    color: "amber" | "sky" | "violet" | "pink" | "teal" | "orange" | "blue" | "sand" | "indigo" | "slate";
+    color: "amber" | "sky" | "violet" | "pink" | "teal" | "orange" | "blue" | "sand" | "indigo" | "slate" | "olive" | "lilac" | "salmon" | "petrol" | "clay" | "mauve" | "orchid" | "mustard" | "rust" | "khaki" | "cerulean" | "blush" | "periwinkle" | "magenta" | "tan" | "lavender" | "apricot" | "lemon" | "rose" | "coral";
 }
 export interface DtoTeamviewCreateForm {
     image_file_ids?: number[];
@@ -1934,6 +1938,10 @@ export interface ServicesChartCandles {
     coarse?: number[];
     coverage_from?: number;
     reached_start?: boolean;
+}
+export interface ServicesChartPrecision {
+    precision: number;
+    tick_size: string;
 }
 export interface ServicesChatToolResultSSEPayload {
     dashboard_id?: number;
