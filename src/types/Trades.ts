@@ -546,7 +546,7 @@ export class Trades<SecurityDataType = unknown> extends HttpClient<SecurityDataT
       },
     );
   /**
-   * @description Retrieves the user's trades and their orders for one exchange and up to two symbols that overlap the window: opened before `to` and closed after `from`, or still open. Every non-frozen key of the user on that exchange is included, including deleted keys (Tiger / WLC and Bybit demo keys count for their underlying exchange); no key gives an empty list. Independent of the open/close anchor setting. Oldest first. `to - from` is at most 31 days; at most 5000 trades (the newest), `truncated` is true when more exist. TraderView only: needs the `teamview` beta (admins pass), else 403 `beta_required`.
+   * @description Retrieves the user's trades and their orders for one exchange and up to 16 symbols that overlap the window: opened before `to` and closed after `from`, or still open. Every non-frozen key of the user on that exchange is included, including deleted keys (Tiger / WLC and Bybit demo keys count for their underlying exchange); no key gives an empty list. Independent of the open/close anchor setting. Oldest first. `to - from` is at most 31 days; at most 5000 trades (the newest), `truncated` is true when more exist. TraderView only: needs the `teamview` beta (admins pass), else 403 `beta_required`.
    *
    * @tags trades
    * @name ChartWindowList
@@ -559,7 +559,7 @@ export class Trades<SecurityDataType = unknown> extends HttpClient<SecurityDataT
       exchange_id: number;
       from: number;
       /**
-       * @maxItems 2
+       * @maxItems 16
        * @minItems 1
        */
       symbols: string[];

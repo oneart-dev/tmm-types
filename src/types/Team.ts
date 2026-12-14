@@ -218,7 +218,7 @@ export class Team<SecurityDataType = unknown> extends HttpClient<SecurityDataTyp
       ...params,
     });
   /**
-   * @description Retrieves the top-performing members of a team. For a TeamView team only its owner and Active members may read it, members are ranked by percent whatever `type` asks, and `pnl` and `qty` are 0 (`value` is the percent).
+   * @description Retrieves the top-performing members of a team. A TeamView team has no top: 404 for everybody.
    *
    * @tags team
    * @name GetTeam
@@ -284,7 +284,7 @@ export class Team<SecurityDataType = unknown> extends HttpClient<SecurityDataTyp
   ) =>
     this.request<
       ControllersApiSuccessArrayServicesTeamTopData,
-      ControllersUnauthorizedResponse | ControllersApiWarningResponse | string | ControllersApiErrorResponse
+      ControllersUnauthorizedResponse | ControllersApiErrorResponse | string
     >({
       path: `/team/${id}/top`,
       method: "GET",

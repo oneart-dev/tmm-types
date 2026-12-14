@@ -31,6 +31,8 @@ export class Sse<SecurityDataType = unknown> extends HttpClient<SecurityDataType
     query?: {
       /** Persistent connection ID for reconnection (e.g. UUID stored in localStorage). Same ID replaces the previous connection instead of counting toward the limit. */
       connection_id?: string;
+      /** 1: the client applies TeamView share revisions (team-policy, share_rev). Only such a stream gets team-* events. */
+      tvp?: "1";
     },
     params: RequestParams = {},
   ) =>

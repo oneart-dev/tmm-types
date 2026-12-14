@@ -365,6 +365,10 @@ export interface ControllersApiSuccessServicesTeamviewSSEEventCatalog {
     data?: ServicesTeamviewSSEEventCatalog;
     status?: ControllersResponseStatusMessage;
 }
+export interface ControllersApiSuccessServicesTeamviewShareModeResult {
+    data?: ServicesTeamviewShareModeResult;
+    status?: ControllersResponseStatusMessage;
+}
 export interface ControllersApiSuccessServicesTeamviewTeam {
     data?: ServicesTeamviewTeam;
     status?: ControllersResponseStatusMessage;
@@ -375,6 +379,10 @@ export interface ControllersApiSuccessServicesTeamviewTeamDetail {
 }
 export interface ControllersApiSuccessServicesTeamviewTradeDetail {
     data?: ServicesTeamviewTradeDetail;
+    status?: ControllersResponseStatusMessage;
+}
+export interface ControllersApiSuccessServicesTeamviewTradeShare {
+    data?: ServicesTeamviewTradeShare;
     status?: ControllersResponseStatusMessage;
 }
 export interface ControllersApiSuccessServicesTeamviewTradesResponse {
@@ -1400,6 +1408,7 @@ export interface DtoTeamviewColorForm {
 export interface DtoTeamviewCreateForm {
     image_file_ids?: number[];
     name: string;
+    share_mode?: number;
 }
 export interface DtoTeamviewDrawingOpForm {
     id?: string;
@@ -1416,8 +1425,20 @@ export interface DtoTeamviewDrawingOpsForm {
 export interface DtoTeamviewInviteEmailForm {
     email: string;
 }
+export interface DtoTeamviewJoinForm {
+    share_mode?: number;
+}
 export interface DtoTeamviewMemberStatusForm {
     status: "active" | "declined";
+}
+export interface DtoTeamviewShareModeForm {
+    mode: number;
+}
+export interface DtoTeamviewTradeNoteForm {
+    note?: string;
+}
+export interface DtoTeamviewTradeShareForm {
+    shared: boolean;
 }
 export interface DtoTeamviewWatchForm {
     tab_id: string;
@@ -3255,9 +3276,9 @@ export declare enum ServicesTagColumn {
     TagColumnEntryReason = 1,
     TagColumnExitReason = 2,
     TagColumnConclusion = 3,
+    TagColumnAny = 0,
     TagCategoryCustomMin = 10,
-    TagCategoryCustomMax = 127,
-    TagColumnAny = 0
+    TagCategoryCustomMax = 127
 }
 export interface ServicesTagFilterGroup {
     column?: number;
@@ -3322,6 +3343,12 @@ export declare enum ServicesTeamMemberStatus {
 export interface ServicesTeamMembersSSEPayload {
     team_id: number;
 }
+export interface ServicesTeamPolicySSEPayload {
+    share_rev: number;
+    team_id: number;
+    trade_id?: number;
+    user_id: number;
+}
 export interface ServicesTeamRefreshSSEPayload {
     team_id: number;
     user_id: number;
@@ -3331,6 +3358,11 @@ export declare enum ServicesTeamRequiredShowPnl {
     TeamRequiredShowPnlYes = 2
 }
 export interface ServicesTeamResyncSSEPayload {
+    team_id: number;
+}
+export interface ServicesTeamShareModeSSEPayload {
+    mode: 0 | 1 | 2;
+    share_rev: number;
     team_id: number;
 }
 export declare enum ServicesTeamStatus {
@@ -3364,7 +3396,9 @@ export declare enum ServicesTeamTopType {
     TeamTopTypeVolume = "volume"
 }
 export interface ServicesTeamTradeSSEPayload {
-    kind: "opened" | "updated" | "closed" | "deleted";
+    kind: "opened" | "updated" | "closed" | "deleted" | "shared";
+    open_delta: number;
+    share_rev: number;
     team_id: number;
     trade: ServicesTeamviewTrade;
     useq: number;
@@ -3431,6 +3465,7 @@ export interface ServicesTeamviewFill {
 export interface ServicesTeamviewInvite {
     member_colors: string[];
     members_count: number;
+    my_shared_count: number;
     my_status: "none" | "pending" | "active" | "declined" | "revoked";
     owner_name: string;
     team_id: number;
@@ -3453,6 +3488,7 @@ export interface ServicesTeamviewMember {
     open_trades_useq: number;
     removed_at?: number;
     requested_at: number;
+    share_rev: number;
     status: "active" | "pending" | "declined";
     user_id: number;
 }
@@ -3516,17 +3552,27 @@ export interface ServicesTeamviewSSEEventCatalog {
     "team-drawing"?: ServicesTeamDrawingSSEPayload;
     "team-drawing-op"?: ServicesTeamDrawingOpSSEPayload;
     "team-members"?: ServicesTeamMembersSSEPayload;
+    "team-policy"?: ServicesTeamPolicySSEPayload;
     "team-refresh"?: ServicesTeamRefreshSSEPayload;
     "team-resync"?: ServicesTeamResyncSSEPayload;
+    "team-share-mode"?: ServicesTeamShareModeSSEPayload;
     "team-trade"?: ServicesTeamTradeSSEPayload;
     "team-watch"?: ServicesTeamWatchSSEPayload;
     "team-watch-ready"?: ServicesTeamWatchReadySSEPayload;
+    "trade-share"?: ServicesTradeShareSSEPayload;
+}
+export interface ServicesTeamviewShareModeResult {
+    mode: 0 | 1 | 2;
+    share_rev: number;
+    team_id: number;
 }
 export interface ServicesTeamviewTeam {
     id: number;
     image_url?: string;
     invite_code: string;
     members_count: number;
+    my_share_mode: 0 | 1 | 2;
+    my_share_rev: number;
     name: string;
     owner_id: number;
     owner_name: string;
@@ -3554,12 +3600,15 @@ export interface ServicesTeamviewTrade {
     key: string;
     leverage: string;
     net_profit?: string;
+    note?: string;
     open_time: number;
     percent: string;
     real_exchange_id: ServicesExchangeID;
     realized_avg_exit: string;
     remaining_fraction: string;
     rev: number;
+    share_updated_rev?: number;
+    shared?: boolean;
     side: ServicesTradeSide;
     spot: boolean;
     symbol: string;
@@ -3568,6 +3617,7 @@ export interface ServicesTeamviewTrade {
 export interface ServicesTeamviewTradeDetail {
     fills: ServicesTeamviewFill[];
     own?: ServicesTeamviewOwnTradeExtras;
+    share_rev: number;
     trade: ServicesTeamviewTrade;
     trade_extra?: ServicesTradeExtra;
 }
@@ -3575,12 +3625,19 @@ export declare enum ServicesTeamviewTradeEventKind {
     TeamviewTradeOpened = "opened",
     TeamviewTradeUpdated = "updated",
     TeamviewTradeClosed = "closed",
-    TeamviewTradeDeleted = "deleted"
+    TeamviewTradeDeleted = "deleted",
+    TeamviewTradeShared = "shared"
 }
 export interface ServicesTeamviewTradeFill {
     price: string;
     side: "BUY" | "SELL";
     time: number;
+}
+export interface ServicesTeamviewTradeShare {
+    note: string;
+    shared: boolean;
+    trade_id: number;
+    updated_rev: number;
 }
 export interface ServicesTeamviewTradesResponse {
     cursor?: string;
@@ -3762,6 +3819,9 @@ export interface ServicesTrade {
     t_t_tools_data?: string;
     t_t_tools_data_close?: string;
     tags?: ServicesTag[];
+    team_note?: string;
+    team_share_rev?: number;
+    team_shared?: boolean;
     trade_extra?: ServicesTradeExtra;
     updated_at?: string;
     user_id?: number;
@@ -4093,11 +4153,20 @@ export interface ServicesTradeSSEPayload {
     t_t_tools_data?: string;
     t_t_tools_data_close?: string;
     tags?: ServicesTag[];
+    team_note?: string;
+    team_share_rev?: number;
+    team_shared?: boolean;
     trade_extra?: ServicesTradeExtra;
     updated_at?: string;
     user_id?: number;
     video_link?: string;
     volume?: string;
+}
+export interface ServicesTradeShareSSEPayload {
+    note: string;
+    shared: boolean;
+    trade_id: number;
+    updated_rev: number;
 }
 export declare enum ServicesTradeSide {
     TradeLong = "LONG",

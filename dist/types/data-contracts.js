@@ -368,9 +368,9 @@ export var ServicesTagColumn;
     ServicesTagColumn[ServicesTagColumn["TagColumnEntryReason"] = 1] = "TagColumnEntryReason";
     ServicesTagColumn[ServicesTagColumn["TagColumnExitReason"] = 2] = "TagColumnExitReason";
     ServicesTagColumn[ServicesTagColumn["TagColumnConclusion"] = 3] = "TagColumnConclusion";
+    ServicesTagColumn[ServicesTagColumn["TagColumnAny"] = 0] = "TagColumnAny";
     ServicesTagColumn[ServicesTagColumn["TagCategoryCustomMin"] = 10] = "TagCategoryCustomMin";
     ServicesTagColumn[ServicesTagColumn["TagCategoryCustomMax"] = 127] = "TagCategoryCustomMax";
-    ServicesTagColumn[ServicesTagColumn["TagColumnAny"] = 0] = "TagColumnAny";
 })(ServicesTagColumn || (ServicesTagColumn = {}));
 export var ServicesTeamMemberShowPnl;
 (function (ServicesTeamMemberShowPnl) {
@@ -436,6 +436,7 @@ export var ServicesTeamviewTradeEventKind;
     ServicesTeamviewTradeEventKind["TeamviewTradeUpdated"] = "updated";
     ServicesTeamviewTradeEventKind["TeamviewTradeClosed"] = "closed";
     ServicesTeamviewTradeEventKind["TeamviewTradeDeleted"] = "deleted";
+    ServicesTeamviewTradeEventKind["TeamviewTradeShared"] = "shared";
 })(ServicesTeamviewTradeEventKind || (ServicesTeamviewTradeEventKind = {}));
 export var ServicesTopLeague;
 (function (ServicesTopLeague) {

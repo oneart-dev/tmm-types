@@ -24,6 +24,6 @@ export declare class Team<SecurityDataType = unknown> extends HttpClient<Securit
         period: "today" | "yesterday" | "7days" | "14days" | "30days" | "custom";
         sortAsc?: "true" | "false";
         type: "pnl" | "percent" | "volume";
-    }, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessArrayServicesTeamTopData, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse>>;
+    }, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessArrayServicesTeamTopData, string | ControllersApiErrorResponse | ControllersUnauthorizedResponse>>;
 }
 //# sourceMappingURL=Team.d.ts.map

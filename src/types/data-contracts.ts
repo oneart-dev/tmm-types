@@ -547,6 +547,12 @@ export interface ControllersApiSuccessServicesTeamviewSSEEventCatalog {
   status?: ControllersResponseStatusMessage;
 }
 
+export interface ControllersApiSuccessServicesTeamviewShareModeResult {
+  data?: ServicesTeamviewShareModeResult;
+  /** @example "success" */
+  status?: ControllersResponseStatusMessage;
+}
+
 export interface ControllersApiSuccessServicesTeamviewTeam {
   data?: ServicesTeamviewTeam;
   /** @example "success" */
@@ -561,6 +567,12 @@ export interface ControllersApiSuccessServicesTeamviewTeamDetail {
 
 export interface ControllersApiSuccessServicesTeamviewTradeDetail {
   data?: ServicesTeamviewTradeDetail;
+  /** @example "success" */
+  status?: ControllersResponseStatusMessage;
+}
+
+export interface ControllersApiSuccessServicesTeamviewTradeShare {
+  data?: ServicesTeamviewTradeShare;
   /** @example "success" */
   status?: ControllersResponseStatusMessage;
 }
@@ -2924,6 +2936,15 @@ export interface DtoTeamviewCreateForm {
    * @example "Alpha Desk"
    */
   name: string;
+  /**
+   * ShareMode is which of the owner's own trades the team sees, as on
+   * join: 0 Trades I tick (also when not sent), 1 all closed trades, 2 all
+   * trades. Anything else answers 400 invalid_share_mode.
+   * @min 0
+   * @max 2
+   * @example 0
+   */
+  share_mode?: number;
 }
 
 export interface DtoTeamviewDrawingOpForm {
@@ -2971,9 +2992,37 @@ export interface DtoTeamviewInviteEmailForm {
   email: string;
 }
 
+export interface DtoTeamviewJoinForm {
+  /**
+   * @min 0
+   * @max 2
+   * @example 0
+   */
+  share_mode?: number;
+}
+
 export interface DtoTeamviewMemberStatusForm {
   /** @example "active" */
   status: "active" | "declined";
+}
+
+export interface DtoTeamviewShareModeForm {
+  /**
+   * @min 0
+   * @max 2
+   * @example 0
+   */
+  mode: number;
+}
+
+export interface DtoTeamviewTradeNoteForm {
+  /** @example "Waited for the retest before entering." */
+  note?: string;
+}
+
+export interface DtoTeamviewTradeShareForm {
+  /** @example true */
+  shared: boolean;
 }
 
 export interface DtoTeamviewWatchForm {
@@ -5935,9 +5984,9 @@ export enum ServicesTagColumn {
   TagColumnEntryReason = 1,
   TagColumnExitReason = 2,
   TagColumnConclusion = 3,
+  TagColumnAny = 0,
   TagCategoryCustomMin = 10,
   TagCategoryCustomMax = 127,
-  TagColumnAny = 0,
 }
 
 export interface ServicesTagFilterGroup {
@@ -6013,6 +6062,14 @@ export interface ServicesTeamMembersSSEPayload {
   team_id: number;
 }
 
+export interface ServicesTeamPolicySSEPayload {
+  share_rev: number;
+  team_id: number;
+  /** 0 (omitted) when none. */
+  trade_id?: number;
+  user_id: number;
+}
+
 export interface ServicesTeamRefreshSSEPayload {
   team_id: number;
   user_id: number;
@@ -6025,6 +6082,13 @@ export enum ServicesTeamRequiredShowPnl {
 
 export interface ServicesTeamResyncSSEPayload {
   /** A team id, "me", or "*" (every team). */
+  team_id: number;
+}
+
+export interface ServicesTeamShareModeSSEPayload {
+  /** 0 the trades the member ticks, 1 all closed trades, 2 all trades. */
+  mode: 0 | 1 | 2;
+  share_rev: number;
   team_id: number;
 }
 
@@ -6063,11 +6127,32 @@ export enum ServicesTeamTopType {
 }
 
 export interface ServicesTeamTradeSSEPayload {
-  kind: "opened" | "updated" | "closed" | "deleted";
+  kind: "opened" | "updated" | "closed" | "deleted" | "shared";
+  /**
+   * How the member's visible open trades in the team changed: -1, 0 or
+   * +1 (teammates' frames; 0 on the member's own).
+   */
+  open_delta: number;
+  /**
+   * The member's share revision in the team the frame was built under
+   * (teammates' frames; 0 on the member's own). Drop a frame older than
+   * the revision you hold for that member.
+   */
+  share_rev: number;
   /** A team id, or "me". */
   team_id: number;
+  /**
+   * The trade as the viewer sees it. A deleted frame to a teammate
+   * carries the trade's identity (key, id, user_id, rev) and close_time
+   * only.
+   */
   trade: ServicesTeamviewTrade;
-  /** The member's delivery sequence (compare with the trades read's useq). */
+  /**
+   * The member's delivery sequence: on a teammate's frame the member's
+   * visible sequence in the team (compare with the trades read's useq and
+   * the member's open_trades_useq), on the member's own frames their
+   * owner sequence.
+   */
   useq: number;
 }
 
@@ -6160,6 +6245,11 @@ export interface ServicesTeamviewInvite {
    */
   member_colors: string[];
   members_count: number;
+  /**
+   * MySharedCount is how many of the caller's trades are ticked: a team on
+   * Trades I tick shows them once the caller joins (the join hint).
+   */
+  my_shared_count: number;
   my_status: "none" | "pending" | "active" | "declined" | "revoked";
   owner_name: string;
   team_id: number;
@@ -6202,6 +6292,12 @@ export interface ServicesTeamviewMember {
   removed_at?: number;
   /** Unix ms of the member's current join request, 0 = none recorded. */
   requested_at: number;
+  /**
+   * ShareRev is the member's share revision in this team: it moves on
+   * every cut of what the team sees of them (a mode switch, an untick, a
+   * rewrite). Data of the member stamped with an older rev is stale.
+   */
+  share_rev: number;
   status: "active" | "pending" | "declined";
   user_id: number;
 }
@@ -6290,11 +6386,26 @@ export interface ServicesTeamviewSSEEventCatalog {
   "team-drawing"?: ServicesTeamDrawingSSEPayload;
   "team-drawing-op"?: ServicesTeamDrawingOpSSEPayload;
   "team-members"?: ServicesTeamMembersSSEPayload;
+  "team-policy"?: ServicesTeamPolicySSEPayload;
   "team-refresh"?: ServicesTeamRefreshSSEPayload;
   "team-resync"?: ServicesTeamResyncSSEPayload;
+  /**
+   * team-share-mode reaches the member's own sessions only, on the legacy
+   * channel.
+   */
+  "team-share-mode"?: ServicesTeamShareModeSSEPayload;
   "team-trade"?: ServicesTeamTradeSSEPayload;
   "team-watch"?: ServicesTeamWatchSSEPayload;
   "team-watch-ready"?: ServicesTeamWatchReadySSEPayload;
+  /** trade-share reaches the owner's sessions only, on the legacy channel. */
+  "trade-share"?: ServicesTradeShareSSEPayload;
+}
+
+export interface ServicesTeamviewShareModeResult {
+  /** 0 the trades the caller ticks, 1 all closed trades, 2 all trades. */
+  mode: 0 | 1 | 2;
+  share_rev: number;
+  team_id: number;
 }
 
 export interface ServicesTeamviewTeam {
@@ -6308,6 +6419,13 @@ export interface ServicesTeamviewTeam {
   invite_code: string;
   /** Active members, the owner included. */
   members_count: number;
+  /**
+   * MyShareMode is which of the caller's own trades this team sees: 0 the
+   * trades they tick, 1 all closed trades, 2 all trades.
+   */
+  my_share_mode: 0 | 1 | 2;
+  /** MyShareRev is the revision of the caller's share mode in this team. */
+  my_share_rev: number;
   name: string;
   owner_id: number;
   /**
@@ -6382,6 +6500,11 @@ export interface ServicesTeamviewTrade {
   leverage: string;
   /** NetProfit is the stored net profit; on the caller's own rows only. */
   net_profit?: string;
+  /**
+   * Note is the trade's team note: on the caller's own rows, and on a
+   * teammate's row the team sees; absent when empty.
+   */
+  note?: string;
   open_time: number;
   percent: string;
   /**
@@ -6404,6 +6527,14 @@ export interface ServicesTeamviewTrade {
    * newer.
    */
   rev: number;
+  /**
+   * ShareUpdatedRev is the revision of the trade's tick and note (0: never
+   * set); on the caller's own rows only. Keep the tick and note of the
+   * highest revision seen.
+   */
+  share_updated_rev?: number;
+  /** Shared is the trade's team tick; on the caller's own rows only. */
+  shared?: boolean;
   side: ServicesTradeSide;
   /**
    * Spot is true for a trade on a spot venue (Kraken spot margin
@@ -6419,6 +6550,12 @@ export interface ServicesTeamviewTradeDetail {
   fills: ServicesTeamviewFill[];
   /** Own is set on the caller's own trade only. */
   own?: ServicesTeamviewOwnTradeExtras;
+  /**
+   * ShareRev is the trade owner's share revision in the team, as read with
+   * the trade (0 for the solo view): data of the member stamped with an
+   * older revision is stale.
+   */
+  share_rev: number;
   trade: ServicesTeamviewTrade;
   /**
    * TradeExtra is the trade's stored screener values, as on the trades list:
@@ -6432,6 +6569,7 @@ export enum ServicesTeamviewTradeEventKind {
   TeamviewTradeUpdated = "updated",
   TeamviewTradeClosed = "closed",
   TeamviewTradeDeleted = "deleted",
+  TeamviewTradeShared = "shared",
 }
 
 export interface ServicesTeamviewTradeFill {
@@ -6439,6 +6577,13 @@ export interface ServicesTeamviewTradeFill {
   side: "BUY" | "SELL";
   /** Time is the fill time (unix ms). */
   time: number;
+}
+
+export interface ServicesTeamviewTradeShare {
+  note: string;
+  shared: boolean;
+  trade_id: number;
+  updated_rev: number;
 }
 
 export interface ServicesTeamviewTradesResponse {
@@ -6717,6 +6862,19 @@ export interface ServicesTrade {
   t_t_tools_data?: string;
   t_t_tools_data_close?: string;
   tags?: ServicesTag[];
+  team_note?: string;
+  team_share_rev?: number;
+  /**
+   * TeamShared, TeamShareRev and TeamNote are the trade's TeamView share
+   * row: the team tick (shown to every team of the owner on "Trades I
+   * tick"), the row's updated_rev and the team note. Set only on the
+   * owner's own journal list (GET /trades; one trade: GET /trades?id=)
+   * for a teamview beta account; a trade without a row reads false, 0
+   * and "". The owner's trade SSE event of a new trade carries them too
+   * (TeamShareLoaded). Absent everywhere else, trade-update included
+   * (trade-share carries the changes live, with the same rev).
+   */
+  team_shared?: boolean;
   trade_extra?: ServicesTradeExtra;
   updated_at?: string;
   user_id?: number;
@@ -7131,11 +7289,31 @@ export interface ServicesTradeSSEPayload {
   t_t_tools_data?: string;
   t_t_tools_data_close?: string;
   tags?: ServicesTag[];
+  team_note?: string;
+  team_share_rev?: number;
+  /**
+   * TeamShared, TeamShareRev and TeamNote are the trade's TeamView share
+   * row: the team tick (shown to every team of the owner on "Trades I
+   * tick"), the row's updated_rev and the team note. Set only on the
+   * owner's own journal list (GET /trades; one trade: GET /trades?id=)
+   * for a teamview beta account; a trade without a row reads false, 0
+   * and "". The owner's trade SSE event of a new trade carries them too
+   * (TeamShareLoaded). Absent everywhere else, trade-update included
+   * (trade-share carries the changes live, with the same rev).
+   */
+  team_shared?: boolean;
   trade_extra?: ServicesTradeExtra;
   updated_at?: string;
   user_id?: number;
   video_link?: string;
   volume?: string;
+}
+
+export interface ServicesTradeShareSSEPayload {
+  note: string;
+  shared: boolean;
+  trade_id: number;
+  updated_rev: number;
 }
 
 export enum ServicesTradeSide {

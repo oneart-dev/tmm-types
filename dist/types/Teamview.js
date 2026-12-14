@@ -18,10 +18,12 @@ export class Teamview extends HttpClient {
             format: "json",
             ...params,
         });
-        this.inviteJoinCreate = (code, params = {}) => this.request({
+        this.inviteJoinCreate = (code, payload, params = {}) => this.request({
             path: `/teamview/invite/${code}/join`,
             method: "POST",
+            body: payload,
             secure: true,
+            type: ContentType.Json,
             format: "json",
             ...params,
         });
@@ -145,6 +147,15 @@ export class Teamview extends HttpClient {
             format: "json",
             ...params,
         });
+        this.teamsShareModeUpdate = (id, payload, params = {}) => this.request({
+            path: `/teamview/teams/${id}/share-mode`,
+            method: "PUT",
+            body: payload,
+            secure: true,
+            type: ContentType.Json,
+            format: "json",
+            ...params,
+        });
         this.teamsTradesDetail = (id, query, params = {}) => this.request({
             path: `/teamview/teams/${id}/trades`,
             method: "GET",
@@ -164,6 +175,31 @@ export class Teamview extends HttpClient {
             path: `/teamview/teams/${id}/watches`,
             method: "GET",
             secure: true,
+            format: "json",
+            ...params,
+        });
+        this.tradesShareDetail = (tradeId, params = {}) => this.request({
+            path: `/teamview/trades/${tradeId}/share`,
+            method: "GET",
+            secure: true,
+            format: "json",
+            ...params,
+        });
+        this.tradesShareUpdate = (tradeId, payload, params = {}) => this.request({
+            path: `/teamview/trades/${tradeId}/share`,
+            method: "PUT",
+            body: payload,
+            secure: true,
+            type: ContentType.Json,
+            format: "json",
+            ...params,
+        });
+        this.tradesTeamNoteUpdate = (tradeId, payload, params = {}) => this.request({
+            path: `/teamview/trades/${tradeId}/team-note`,
+            method: "PUT",
+            body: payload,
+            secure: true,
+            type: ContentType.Json,
             format: "json",
             ...params,
         });

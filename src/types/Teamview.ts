@@ -21,9 +21,11 @@ import {
   ControllersApiSuccessServicesTeamviewInvite,
   ControllersApiSuccessServicesTeamviewLimitsResponse,
   ControllersApiSuccessServicesTeamviewSSEEventCatalog,
+  ControllersApiSuccessServicesTeamviewShareModeResult,
   ControllersApiSuccessServicesTeamviewTeam,
   ControllersApiSuccessServicesTeamviewTeamDetail,
   ControllersApiSuccessServicesTeamviewTradeDetail,
+  ControllersApiSuccessServicesTeamviewTradeShare,
   ControllersApiSuccessServicesTeamviewTradesResponse,
   ControllersApiSuccessServicesTeamviewWatchLease,
   ControllersApiWarningResponse,
@@ -34,7 +36,11 @@ import {
   DtoTeamviewCreateForm,
   DtoTeamviewDrawingOpsForm,
   DtoTeamviewInviteEmailForm,
+  DtoTeamviewJoinForm,
   DtoTeamviewMemberStatusForm,
+  DtoTeamviewShareModeForm,
+  DtoTeamviewTradeNoteForm,
+  DtoTeamviewTradeShareForm,
   DtoTeamviewWatchForm,
   ServicesValidationErrorResponse,
 } from "./data-contracts";
@@ -88,7 +94,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description Sends a join request (the caller becomes pending; a member who left asks again) and grants the caller the `teamview` beta. Asking again while pending or active changes nothing. 403 `removed` when the owner removed the caller; 409 `team_full` when the team has as many Active members as its owner's plan allows. Needs no beta. Returns the invite view with the caller's new `my_status`.
+   * @description Sends a join request (the caller becomes pending; a member who left asks again) and grants the caller the `teamview` beta. The optional body carries the share mode the caller picks for the team: `0` the trades they tick, `1` all closed trades, `2` all trades. No body, or no `share_mode`, is `0`. A new request (also after leaving or being removed and brought back) starts on that mode with a new share revision; asking again while pending with a `share_mode` updates it; an active member's mode stays (`PUT /teamview/teams/{id}/share-mode` changes it). Any other number → 400 `invalid_share_mode`. 403 `removed` when the owner removed the caller; 409 `team_full` when the team has as many Active members as its owner's plan allows. Needs no beta. Returns the invite view with the caller's new `my_status`.
    *
    * @tags teamview, internal
    * @name InviteJoinCreate
@@ -96,14 +102,16 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
    * @request POST:/teamview/invite/{code}/join
    * @secure
    */
-  inviteJoinCreate = (code: string, params: RequestParams = {}) =>
+  inviteJoinCreate = (code: string, payload: DtoTeamviewJoinForm, params: RequestParams = {}) =>
     this.request<
       ControllersApiSuccessServicesTeamviewInvite,
-      ControllersUnauthorizedResponse | ControllersApiWarningResponse | ControllersApiErrorResponse | string
+      ControllersApiWarningResponse | ControllersUnauthorizedResponse | ControllersApiErrorResponse | string
     >({
       path: `/teamview/invite/${code}/join`,
       method: "POST",
+      body: payload,
       secure: true,
+      type: ContentType.Json,
       format: "json",
       ...params,
     });
@@ -189,7 +197,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description The team and its members. Active members for everybody; the owner also gets pending and declined (removed) members and each member's `masked_email`. Only the owner and Active members may read it (403 otherwise); an admin holding `teamview:view_any` reads any team as a hidden, read-only viewer and gets the member view with `viewer_ghost` true (false for everybody else). Requires the `teamview` beta.
+   * @description The team and its members. Active members for everybody; the owner also gets pending and declined (removed) members and each member's `masked_email`. A teammate's `open_trades` and `last_trade_at` count only the trades their sharing in the team shows the caller. Only the owner and Active members may read it (403 otherwise); an admin holding `teamview:view_any` reads any team as a hidden, read-only viewer and gets the member view with `viewer_ghost` true (false for everybody else). Requires the `teamview` beta.
    *
    * @tags teamview, internal
    * @name TeamsDetail
@@ -482,7 +490,33 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description One page of the trades of the team's Active members (`me`: the caller's own) that overlap [`from`, `to`) ms: opened before `to`, and closed after `from` or still open. A window starting inside the last 7 days keeps every open trade; an older window leaves out trades opened more than 30 days before `from`, as `GET /trades/window-trades` does. Each member's own plan window limits their rows (a Free member's trades closed more than 31 days ago are never shown), whatever the caller's plan. Teammates' rows carry percent, prices and times only; `net_profit` is on the caller's own rows. On the novice plan `leverage` is 0, as on `GET /trades`. At most 20,000 trades are selected, the ones whose open time is nearest the window centre (`truncated` is true when more matched), and sent 5,000 per page ordered by (open_time, user_id, id). `cursor` asks the next page: send it with the same `from`, `to` and `user_id`; it is absent on the last page and expires after an hour (400 `invalid_cursor`). `useq` is each member's live-event watermark read before the first page, the same on every page. `user_id` reads one Active member (404 otherwise); `members` then holds that member alone. `to - from` is at most 3 years. Requires the `teamview` beta. Every row carries `coin`, TeamView's key across exchanges (Hyperliquid `ETHUSDC`, Kraken futures `ETHUSD` and Binance `ETHUSDT` are all `ETH`; `ETHBTC` stays `ETHBTC`; `GET /exchanges/markets` rows carry the same), and `spot` (true on a spot venue). `coin` and `spot` are the chart's (`coin` at most 40 characters; `spot` required with it): every row of that coin and market type carries `fills`, the trade's fills by time (`time` ms, `price`, `side` BUY or SELL; never a size), its first and last 500 when it has more, `[]` when it has none. Rows of other coins or the other market type, and every row when `coin` is absent, have no `fills`. One page carries at most 50,000 fills: past that every trade keeps only its first and last n (the same n for all, the newest rows a few more) and is marked `fills_trimmed: true` (the trade detail has them all). `team-trade` frames carry the trade's whole `fills` the same way (none on a deleted trade; absent during a deploy when the sending node predates fills: keep yours). Reads come from the recent-trades cache, built once per member and kept live; while another request builds a member's cache the read waits for it, and past 10 s answers 503 `teamview_cache_building` (retry).
+   * @description Sets the caller's share mode in one team they are an Active member of: `0` the trades they tick, `1` all closed trades, `2` all trades. Every switch moves the caller's share revision in the team; it answers only once the team's members got `team-policy` and the caller's sessions got `team-share-mode`. Not an Active member → 403 `not_active_member`. 409 `share_mode_conflict` when the caller's sharing in the team changed meanwhile: refetch the teams and retry once. Requires the `teamview` beta.
+   *
+   * @tags teamview, internal
+   * @name TeamsShareModeUpdate
+   * @summary Set which of my trades one team sees
+   * @request PUT:/teamview/teams/{id}/share-mode
+   * @secure
+   */
+  teamsShareModeUpdate = (id: number, payload: DtoTeamviewShareModeForm, params: RequestParams = {}) =>
+    this.request<
+      ControllersApiSuccessServicesTeamviewShareModeResult,
+      | ServicesValidationErrorResponse
+      | ControllersUnauthorizedResponse
+      | ControllersApiWarningResponse
+      | string
+      | ControllersApiErrorResponse
+    >({
+      path: `/teamview/teams/${id}/share-mode`,
+      method: "PUT",
+      body: payload,
+      secure: true,
+      type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description One page of the trades of the team's Active members (`me`: the caller's own) that overlap [`from`, `to`) ms: opened before `to`, and closed after `from` or still open. A window starting inside the last 7 days keeps every open trade; an older window leaves out trades opened more than 30 days before `from`, as `GET /trades/window-trades` does. Each member's own plan window limits their rows (a Free member's trades closed more than 31 days ago are never shown), whatever the caller's plan. A teammate's rows are only those their sharing in the team shows (`Trades I tick`: ticked trades; `All closed`: closed trades; `All`: every trade), with their team `note`; they carry percent, prices and times only. `net_profit`, `shared` and `share_updated_rev` are on the caller's own rows. On the novice plan `leverage` is 0, as on `GET /trades`. At most 20,000 trades are selected, the ones whose open time is nearest the window centre (`truncated` is true when more matched), and sent 5,000 per page ordered by (open_time, user_id, id). `cursor` asks the next page: send it with the same `from`, `to` and `user_id`; it is absent on the last page and expires after an hour (400 `invalid_cursor`). `useq` is each member's live-event watermark read before the first page, the same on every page. `user_id` reads one Active member (404 otherwise); `members` then holds that member alone. `to - from` is at most 3 years. Requires the `teamview` beta. Every row carries `coin`, TeamView's key across exchanges (Hyperliquid `ETHUSDC`, Kraken futures `ETHUSD` and Binance `ETHUSDT` are all `ETH`; `ETHBTC` stays `ETHBTC`; `GET /exchanges/markets` rows carry the same), and `spot` (true on a spot venue). `coin` and `spot` are the chart's (`coin` at most 40 characters; `spot` required with it): every row of that coin and market type carries `fills`, the trade's fills by time (`time` ms, `price`, `side` BUY or SELL; never a size), its first and last 500 when it has more, `[]` when it has none. Rows of other coins or the other market type, and every row when `coin` is absent, have no `fills`. One page carries at most 50,000 fills: past that every trade keeps only its first and last n (the same n for all, the newest rows a few more) and is marked `fills_trimmed: true` (the trade detail has them all). `team-trade` frames carry the trade's whole `fills` the same way (none on a deleted trade; absent during a deploy when the sending node predates fills: keep yours). Reads come from the recent-trades cache, built once per member and kept live; while another request builds a member's cache the read waits for it, and past 10 s answers 503 `teamview_cache_building` (retry).
    *
    * @tags teamview, internal
    * @name TeamsTradesDetail
@@ -530,7 +564,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description One trade of an Active member of the team (`me`: one of the caller's), by the member's user id and the trade id, with its fills (time, price, side) and stored screener values (`trade_extra`, premium values 0 on the novice plan, omitted when none). A teammate's trade has no sizes or money: no `own`, no fill `qty`, no `net_profit`. The caller's own trade adds `own` (qty, volume, fees = commission, net profit) and each fill's `qty`. 404 when the member is not Active, or the trade is archived, deleted or older than the member's plan window. Requires the `teamview` beta.
+   * @description One trade of an Active member of the team (`me`: one of the caller's), by the member's user id and the trade id, with its fills (time, price, side) and stored screener values (`trade_extra`, premium values 0 on the novice plan, omitted when none). A teammate's trade has no sizes or money: no `own`, no fill `qty`, no `net_profit`. The caller's own trade adds `own` (qty, volume, fees = commission, net profit) and each fill's `qty`. 404 when the member is not Active, or the trade is archived, deleted, older than the member's plan window or not shown to the caller by the member's sharing in the team. `share_rev` is the member's sharing revision the read used (0 for `me`). Requires the `teamview` beta.
    *
    * @tags teamview, internal
    * @name TeamsTradesDetail2
@@ -572,6 +606,78 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       path: `/teamview/teams/${id}/watches`,
       method: "GET",
       secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description The caller's own share state of one trade, as `PUT /teamview/trades/{trade_id}/share` answers it, whatever the journal's saved filters. A trade without a tick or note answers `shared` false, `note` "" and `updated_rev` 0. Not the caller's trade → 404 `trade_not_found`. Requires the `teamview` beta.
+   *
+   * @tags teamview, internal
+   * @name TradesShareDetail
+   * @summary Read the team tick and note of one of my trades
+   * @request GET:/teamview/trades/{trade_id}/share
+   * @secure
+   */
+  tradesShareDetail = (tradeId: number, params: RequestParams = {}) =>
+    this.request<
+      ControllersApiSuccessServicesTeamviewTradeShare,
+      | ServicesValidationErrorResponse
+      | ControllersUnauthorizedResponse
+      | ControllersApiWarningResponse
+      | string
+      | ControllersApiErrorResponse
+    >({
+      path: `/teamview/trades/${tradeId}/share`,
+      method: "GET",
+      secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Sets the team tick of one of the caller's trades. A ticked trade shows in the caller's teams set to show ticked trades. An untick answers only once every such team was cut: their members get `team-policy` (with `trade_id` where the team showed the trade) and drop the trade. The caller's sessions get `trade-share`. Not the caller's trade → 404 `trade_not_found`. Requires the `teamview` beta.
+   *
+   * @tags teamview, internal
+   * @name TradesShareUpdate
+   * @summary Tick or untick one of my trades for my teams
+   * @request PUT:/teamview/trades/{trade_id}/share
+   * @secure
+   */
+  tradesShareUpdate = (tradeId: number, payload: DtoTeamviewTradeShareForm, params: RequestParams = {}) =>
+    this.request<
+      ControllersApiSuccessServicesTeamviewTradeShare,
+      | ServicesValidationErrorResponse
+      | ControllersUnauthorizedResponse
+      | ControllersApiWarningResponse
+      | string
+      | ControllersApiErrorResponse
+    >({
+      path: `/teamview/trades/${tradeId}/share`,
+      method: "PUT",
+      body: payload,
+      secure: true,
+      type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Sets the team note of one of the caller's trades; the tick stays. Surrounding spaces are trimmed and an empty note clears it. More than 500 characters (code points) → 400 `note_too_long`. Teammates who see the trade see the note. The caller's sessions get `trade-share`. Not the caller's trade → 404 `trade_not_found`. Requires the `teamview` beta.
+   *
+   * @tags teamview, internal
+   * @name TradesTeamNoteUpdate
+   * @summary Set the team note of one of my trades
+   * @request PUT:/teamview/trades/{trade_id}/team-note
+   * @secure
+   */
+  tradesTeamNoteUpdate = (tradeId: number, payload: DtoTeamviewTradeNoteForm, params: RequestParams = {}) =>
+    this.request<
+      ControllersApiSuccessServicesTeamviewTradeShare,
+      ControllersApiWarningResponse | ControllersUnauthorizedResponse | string | ControllersApiErrorResponse
+    >({
+      path: `/teamview/trades/${tradeId}/team-note`,
+      method: "PUT",
+      body: payload,
+      secure: true,
+      type: ContentType.Json,
       format: "json",
       ...params,
     });
