@@ -126,7 +126,7 @@ export declare class Trades<SecurityDataType = unknown> extends HttpClient<Secur
         from: number;
         symbols: string[];
         to: number;
-    }, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersOrdersListResponse, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse | ServicesValidationErrorResponse>>;
+    }, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersOrdersListResponse, string | ControllersApiErrorResponse | ControllersUnauthorizedResponse | ServicesValidationErrorResponse>>;
     dayOrdersList: (query: {
         api_key_id: number;
         date: string;
@@ -269,7 +269,7 @@ export declare class Trades<SecurityDataType = unknown> extends HttpClient<Secur
     windowTradesList: (query: {
         from: number;
         to: number;
-    }, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersWindowTradesResponse, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse | ServicesValidationErrorResponse>>;
+    }, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersWindowTradesResponse, string | ControllersApiErrorResponse | ControllersUnauthorizedResponse | ServicesValidationErrorResponse>>;
     chartDataCreate: (id: number, payload: DtoTradeDrawingForm, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessString, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse>>;
     closeCreate: (id: number, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ControllersApiSuccessNoData, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse>>;
     loadCandlesDataCreate: (id: number, payload: DtoTradeChartForm, params?: RequestParams) => Promise<import("./http-client").HttpResponse<ServicesTradeChartResponse, string | ControllersApiErrorResponse | ControllersApiWarningResponse | ControllersUnauthorizedResponse>>;

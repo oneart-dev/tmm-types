@@ -48,7 +48,7 @@ import { ContentType, HttpClient, RequestParams } from "./http-client";
 
 export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDataType> {
   /**
-   * @description Relays one batch of the caller's committed drawing operations (or drag previews) on a symbol to the teammates watching any of the caller's TeamView teams, as one `team-drawing-op` event per watched team, before and independently of any save; nothing is stored. `producer_id` is the drawing tab's id, `seq` grows with every batch of the producer, `epoch` changes when the producer starts over (then send `{kind: "reset"}`). Send committed batches one at a time. Only the user's own drawing tools are relayed: system overlays are dropped, and an overlay keeps only name, id, points, styles and (text tools) extendData. Never echoed to the caller's own streams. 20 requests per second. Requires the `teamview` beta.
+   * @description Relays one batch of the caller's committed drawing operations (or drag previews) on a symbol to the teammates watching any of the caller's TeamView teams, as one `team-drawing-op` event per watched team, before and independently of any save; nothing is stored. `producer_id` is the drawing tab's id, `seq` grows with every batch of the producer, `epoch` changes when the producer starts over (then send `{kind: "reset"}`). Send committed batches one at a time. Only the user's own drawing tools are relayed: system overlays are dropped, and an overlay keeps only name, id, points, styles and (text tools) extendData. Never echoed to the caller's own streams. 20 requests per second.
    *
    * @tags teamview, internal
    * @name DrawingOpsCreate
@@ -59,11 +59,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
   drawingOpsCreate = (payload: DtoTeamviewDrawingOpsForm, params: RequestParams = {}) =>
     this.request<
       ControllersApiSuccessNoData,
-      | ServicesValidationErrorResponse
-      | ControllersUnauthorizedResponse
-      | ControllersApiWarningResponse
-      | ControllersApiErrorResponse
-      | string
+      ServicesValidationErrorResponse | ControllersUnauthorizedResponse | ControllersApiErrorResponse | string
     >({
       path: `/teamview/drawing-ops`,
       method: "POST",
@@ -74,7 +70,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description What an invite link shows before joining, including the caller's current membership (`my_status`). Needs no beta. 404 for an unknown code.
+   * @description What an invite link shows before joining, including the caller's current membership (`my_status`). 404 for an unknown code.
    *
    * @tags teamview, internal
    * @name InviteDetail
@@ -94,7 +90,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description Sends a join request (the caller becomes pending; a member who left asks again) and grants the caller the `teamview` beta. The optional body carries the share mode the caller picks for the team: `0` the trades they tick, `1` all closed trades, `2` all trades. No body, or no `share_mode`, is `0`. A new request (also after leaving or being removed and brought back) starts on that mode with a new share revision; asking again while pending with a `share_mode` updates it; an active member's mode stays (`PUT /teamview/teams/{id}/share-mode` changes it). Any other number → 400 `invalid_share_mode`. 403 `removed` when the owner removed the caller; 409 `team_full` when the team has as many Active members as its owner's plan allows. Needs no beta. Returns the invite view with the caller's new `my_status`.
+   * @description Sends a join request (the caller becomes pending; a member who left asks again). The optional body carries the share mode the caller picks for the team: `0` the trades they tick, `1` all closed trades, `2` all trades. No body, or no `share_mode`, is `0`. A new request (also after leaving or being removed and brought back) starts on that mode with a new share revision; asking again while pending with a `share_mode` updates it; an active member's mode stays (`PUT /teamview/teams/{id}/share-mode` changes it). Any other number → 400 `invalid_share_mode`. 403 `removed` when the owner removed the caller; 409 `team_full` when the team has as many Active members as its owner's plan allows. Returns the invite view with the caller's new `my_status`.
    *
    * @tags teamview, internal
    * @name InviteJoinCreate
@@ -116,7 +112,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description Every plan's TeamView limits and the caller's own, from the same table the create and approve checks enforce. `plan` is the membership slug (`novice` is the Free plan). `seats`: Active members one team holds, the owner included. `teams` / `teams_limit`: TeamView teams one owner can own, `null` = no limit. `mine.teams_owned` counts the TeamView teams the caller owns; admin roles read as `pro`. Requires the `teamview` beta.
+   * @description Every plan's TeamView limits and the caller's own, from the same table the create and approve checks enforce. `plan` is the membership slug (`novice` is the Free plan). `seats`: Active members one team holds, the owner included. `teams` / `teams_limit`: TeamView teams one owner can own, `null` = no limit. `mine.teams_owned` counts the TeamView teams the caller owns; admin roles read as `pro`.
    *
    * @tags teamview, internal
    * @name LimitsList
@@ -127,7 +123,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
   limitsList = (params: RequestParams = {}) =>
     this.request<
       ControllersApiSuccessServicesTeamviewLimitsResponse,
-      ControllersUnauthorizedResponse | ControllersApiWarningResponse | ControllersApiErrorResponse | string
+      ControllersUnauthorizedResponse | ControllersApiErrorResponse | string
     >({
       path: `/teamview/limits`,
       method: "GET",
@@ -151,7 +147,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description TeamView teams the caller owns or is an Active member of, oldest first. Pending requests are not listed. `pending_count` and `invite_code` are the owner's only (0 and "" for members). Requires the `teamview` beta (403 `beta_required`).
+   * @description TeamView teams the caller owns or is an Active member of, oldest first. Pending requests are not listed. `pending_count` and `invite_code` are the owner's only (0 and "" for members).
    *
    * @tags teamview, internal
    * @name TeamsList
@@ -162,7 +158,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
   teamsList = (params: RequestParams = {}) =>
     this.request<
       ControllersApiSuccessArrayServicesTeamviewTeam,
-      ControllersUnauthorizedResponse | ControllersApiWarningResponse | string | ControllersApiErrorResponse
+      ControllersUnauthorizedResponse | string | ControllersApiErrorResponse
     >({
       path: `/teamview/teams`,
       method: "GET",
@@ -171,7 +167,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description Creates a private team with a new invite code; the caller is its owner and first Active member. 409 `team_limit_reached` when the caller owns as many TeamView teams as their plan allows (Free 1, Novice+ 2, Trader 3, PRO no limit). Requires the `teamview` beta.
+   * @description Creates a private team with a new invite code; the caller is its owner and first Active member. 409 `team_limit_reached` when the caller owns as many TeamView teams as their plan allows (Free 1, Novice+ 2, Trader 3, PRO no limit).
    *
    * @tags teamview, internal
    * @name TeamsCreate
@@ -184,9 +180,9 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ControllersApiSuccessServicesTeamviewTeam,
       | ServicesValidationErrorResponse
       | ControllersUnauthorizedResponse
+      | ControllersApiErrorResponse
       | ControllersApiWarningResponse
       | string
-      | ControllersApiErrorResponse
     >({
       path: `/teamview/teams`,
       method: "POST",
@@ -197,7 +193,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description The team and its members. Active members for everybody; the owner also gets pending and declined (removed) members and each member's `masked_email`. A teammate's `open_trades` and `last_trade_at` count only the trades their sharing in the team shows the caller. Only the owner and Active members may read it (403 otherwise); an admin holding `teamview:view_any` reads any team as a hidden, read-only viewer and gets the member view with `viewer_ghost` true (false for everybody else). Requires the `teamview` beta.
+   * @description The team and its members. Active members for everybody; the owner also gets pending and declined (removed) members and each member's `masked_email`. A teammate's `open_trades` and `last_trade_at` count only the trades their sharing in the team shows the caller. Only the owner and Active members may read it (403 otherwise); an admin holding `teamview:view_any` reads any team as a hidden, read-only viewer and gets the member view with `viewer_ghost` true (false for everybody else).
    *
    * @tags teamview, internal
    * @name TeamsDetail
@@ -208,7 +204,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
   teamsDetail = (id: number, params: RequestParams = {}) =>
     this.request<
       ControllersApiSuccessServicesTeamviewTeamDetail,
-      ControllersUnauthorizedResponse | ControllersApiWarningResponse | ControllersApiErrorResponse | string
+      ControllersUnauthorizedResponse | ControllersApiErrorResponse | ControllersApiWarningResponse | string
     >({
       path: `/teamview/teams/${id}`,
       method: "GET",
@@ -217,7 +213,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description One page of the team's alerts of the last 7 days, newest first (by id), 200 a page. `before_id` asks the page after the previous one: send the last id it held; a page shorter than 200 is the last. Only alerts whose author is an Active member now are listed. `seen` is true when the caller marked the alert seen (`POST /teamview/teams/{id}/alerts/seen`); the author's own alert is seen from the start. `user_name` is the author's display name (an email-shaped name shows the masked email), `user_color` their palette token in the team. The unseen count over the whole window is `GET /teamview/teams/{id}/alerts/unseen-count`. Active members only, the owner included (403 otherwise). Requires the `teamview` beta.
+   * @description One page of the team's alerts of the last 7 days, newest first (by id), 200 a page. `before_id` asks the page after the previous one: send the last id it held; a page shorter than 200 is the last. Only alerts whose author is an Active member now are listed. `seen` is true when the caller marked the alert seen (`POST /teamview/teams/{id}/alerts/seen`); the author's own alert is seen from the start. `user_name` is the author's display name (an email-shaped name shows the masked email), `user_color` their palette token in the team. The unseen count over the whole window is `GET /teamview/teams/{id}/alerts/unseen-count`. Active members only, the owner included (403 otherwise).
    *
    * @tags teamview, internal
    * @name TeamsAlertsDetail
@@ -235,11 +231,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
   ) =>
     this.request<
       ControllersApiSuccessArrayServicesTeamviewAlert,
-      | ServicesValidationErrorResponse
-      | ControllersUnauthorizedResponse
-      | ControllersApiWarningResponse
-      | ControllersApiErrorResponse
-      | string
+      ServicesValidationErrorResponse | ControllersUnauthorizedResponse | ControllersApiErrorResponse | string
     >({
       path: `/teamview/teams/${id}/alerts`,
       method: "GET",
@@ -249,7 +241,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description Any Active member, the owner included. `symbol` is a market symbol as the trades carry it (upper case; Hyperliquid's lower-case builder-dex prefix as in `xyz:SILVERUSDC`), else 400 `invalid_symbol`. `exchange_ids` are known exchange ids, deduplicated in order, else 400 `invalid_exchange_id`. `note` is optional, at most 280 characters once trimmed (400 `invalid_note`). `notify` true: every Active member gets the `team-alert` event (sound and pop-up), watching the team or not; false: only members watching the team get it and it joins the list. The event is published before this answers, with `seen` false; should the bus refuse it, it is retried in the background for about 5 s (readers refetch the list on reconnect and `team-resync`). The answer is the stored alert, seen by its author. At most 10 requests a minute per user, on their own counter. Requires the `teamview` beta.
+   * @description Any Active member, the owner included. `symbol` is a market symbol as the trades carry it (upper case; Hyperliquid's lower-case builder-dex prefix as in `xyz:SILVERUSDC`), else 400 `invalid_symbol`. `exchange_ids` are known exchange ids, deduplicated in order, else 400 `invalid_exchange_id`. `note` is optional, at most 280 characters once trimmed (400 `invalid_note`). `notify` true: every Active member gets the `team-alert` event (sound and pop-up), watching the team or not; false: only members watching the team get it and it joins the list. The event is published before this answers, with `seen` false; should the bus refuse it, it is retried in the background for about 5 s (readers refetch the list on reconnect and `team-resync`). The answer is the stored alert, seen by its author. At most 10 requests a minute per user, on their own counter.
    *
    * @tags teamview, internal
    * @name TeamsAlertsCreate
@@ -260,11 +252,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
   teamsAlertsCreate = (id: number, payload: DtoTeamviewAlertForm, params: RequestParams = {}) =>
     this.request<
       ControllersApiSuccessServicesTeamviewAlert,
-      | ServicesValidationErrorResponse
-      | ControllersUnauthorizedResponse
-      | ControllersApiWarningResponse
-      | ControllersApiErrorResponse
-      | string
+      ServicesValidationErrorResponse | ControllersUnauthorizedResponse | ControllersApiErrorResponse | string
     >({
       path: `/teamview/teams/${id}/alerts`,
       method: "POST",
@@ -275,7 +263,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description Marks exactly the given alerts seen for the caller. Ids that are not alerts of this team, or are older than 7 days, are left out; marking again is harmless. Active members only, the owner included (403 otherwise). Requires the `teamview` beta.
+   * @description Marks exactly the given alerts seen for the caller. Ids that are not alerts of this team, or are older than 7 days, are left out; marking again is harmless. Active members only, the owner included (403 otherwise).
    *
    * @tags teamview, internal
    * @name TeamsAlertsSeenCreate
@@ -286,11 +274,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
   teamsAlertsSeenCreate = (id: number, payload: DtoTeamviewAlertsSeenForm, params: RequestParams = {}) =>
     this.request<
       ControllersApiSuccessNoData,
-      | ServicesValidationErrorResponse
-      | ControllersUnauthorizedResponse
-      | ControllersApiWarningResponse
-      | ControllersApiErrorResponse
-      | string
+      ServicesValidationErrorResponse | ControllersUnauthorizedResponse | ControllersApiErrorResponse | string
     >({
       path: `/teamview/teams/${id}/alerts/seen`,
       method: "POST",
@@ -301,7 +285,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description How many alerts of the last 7 days the caller has not marked seen, over the whole window (the bell badge), counting the alerts `GET /teamview/teams/{id}/alerts` lists. Active members only, the owner included (403 otherwise). Requires the `teamview` beta.
+   * @description How many alerts of the last 7 days the caller has not marked seen, over the whole window (the bell badge), counting the alerts `GET /teamview/teams/{id}/alerts` lists. Active members only, the owner included (403 otherwise).
    *
    * @tags teamview, internal
    * @name TeamsAlertsUnseenCountDetail
@@ -312,7 +296,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
   teamsAlertsUnseenCountDetail = (id: number, params: RequestParams = {}) =>
     this.request<
       ControllersApiSuccessServicesTeamviewAlertsUnseen,
-      ControllersUnauthorizedResponse | ControllersApiWarningResponse | ControllersApiErrorResponse | string
+      ControllersUnauthorizedResponse | ControllersApiErrorResponse | string
     >({
       path: `/teamview/teams/${id}/alerts/unseen-count`,
       method: "GET",
@@ -321,7 +305,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description The global drawings on `symbol` of every Active member of the team other than the caller, read-only. `since` lists the versions the caller already holds, `<user_id>:<version>` comma separated. Per member: `changes` (in order, each at its `version`; empty when nothing changed) when the caller's version is still in the change log and no full save followed it, else `full`, the whole set as a JSON string `{"overlays": [...]}`. A member `since` does not name is sent in full. `version` is the member's drawings version now; `persisted` is each of the member's live tabs' durable acknowledgement, read in the same snapshot. Teammates get the user's own drawing tools only (system overlays are dropped) with name, id, points, styles and, on text tools, extendData; a change that turns a drawing into something teammates may not see arrives as a `delete` of its id (deletes of ids the caller never had are to be ignored). Requires the `teamview` beta.
+   * @description The global drawings on `symbol` of every Active member of the team other than the caller, read-only. `since` lists the versions the caller already holds, `<user_id>:<version>` comma separated. Per member: `changes` (in order, each at its `version`; empty when nothing changed) when the caller's version is still in the change log and no full save followed it, else `full`, the whole set as a JSON string `{"overlays": [...]}`. A member `since` does not name is sent in full. `version` is the member's drawings version now; `persisted` is each of the member's live tabs' durable acknowledgement, read in the same snapshot. Teammates get the user's own drawing tools only (system overlays are dropped) with name, id, points, styles and, on text tools, extendData; a change that turns a drawing into something teammates may not see arrives as a `delete` of its id (deletes of ids the caller never had are to be ignored).
    *
    * @tags teamview, internal
    * @name TeamsDrawingsDetail
@@ -348,11 +332,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
   ) =>
     this.request<
       ControllersApiSuccessArrayServicesTeamviewMemberDrawings,
-      | ServicesValidationErrorResponse
-      | ControllersUnauthorizedResponse
-      | ControllersApiWarningResponse
-      | ControllersApiErrorResponse
-      | string
+      ServicesValidationErrorResponse | ControllersUnauthorizedResponse | ControllersApiErrorResponse | string
     >({
       path: `/teamview/teams/${id}/drawings`,
       method: "GET",
@@ -362,7 +342,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description Owner only. Emails the team's invite link; the answer is the same whether or not the address has an account. At most 20 per owner per UTC day (429 `invite_limit_reached`). Requires the `teamview` beta.
+   * @description Owner only. Emails the team's invite link; the answer is the same whether or not the address has an account. At most 20 per owner per UTC day (429 `invite_limit_reached`).
    *
    * @tags teamview, internal
    * @name TeamsInviteEmailCreate
@@ -375,8 +355,8 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ControllersApiSuccessNoData,
       | ServicesValidationErrorResponse
       | ControllersUnauthorizedResponse
-      | ControllersApiWarningResponse
       | ControllersApiErrorResponse
+      | ControllersApiWarningResponse
     >({
       path: `/teamview/teams/${id}/invite-email`,
       method: "POST",
@@ -387,7 +367,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description The caller leaves (or withdraws a pending request); they may ask to join again later. The owner cannot leave (403). Requires the `teamview` beta.
+   * @description The caller leaves (or withdraws a pending request); they may ask to join again later. The owner cannot leave (403).
    *
    * @tags teamview, internal
    * @name TeamsLeaveCreate
@@ -396,10 +376,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
    * @secure
    */
   teamsLeaveCreate = (id: number, params: RequestParams = {}) =>
-    this.request<
-      ControllersApiSuccessNoData,
-      ControllersUnauthorizedResponse | ControllersApiWarningResponse | ControllersApiErrorResponse | string
-    >({
+    this.request<ControllersApiSuccessNoData, ControllersUnauthorizedResponse | ControllersApiErrorResponse | string>({
       path: `/teamview/teams/${id}/leave`,
       method: "POST",
       secure: true,
@@ -407,7 +384,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description Active members only. `color` is a palette token name; one another Active member has → 409 `color_taken` (a Pending member's does not block). Teammates get a `team-members` event. Requires the `teamview` beta.
+   * @description Active members only. `color` is a palette token name; one another Active member has → 409 `color_taken` (a Pending member's does not block). Teammates get a `team-members` event.
    *
    * @tags teamview, internal
    * @name TeamsMeColorUpdate
@@ -420,8 +397,8 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ControllersApiSuccessNoData,
       | ServicesValidationErrorResponse
       | ControllersUnauthorizedResponse
-      | ControllersApiWarningResponse
       | ControllersApiErrorResponse
+      | ControllersApiWarningResponse
       | string
     >({
       path: `/teamview/teams/${id}/me/color`,
@@ -433,7 +410,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description The owner sets any Active member's colour; a member only their own (403 otherwise, or when the member is not Active). `color` is a palette token name; one another Active member has → 409 `color_taken` (a Pending member's does not block). Teammates get a `team-members` event. Requires the `teamview` beta.
+   * @description The owner sets any Active member's colour; a member only their own (403 otherwise, or when the member is not Active). `color` is a palette token name; one another Active member has → 409 `color_taken` (a Pending member's does not block). Teammates get a `team-members` event.
    *
    * @tags teamview, internal
    * @name TeamsMembersColorUpdate
@@ -446,8 +423,8 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ControllersApiSuccessNoData,
       | ServicesValidationErrorResponse
       | ControllersUnauthorizedResponse
-      | ControllersApiWarningResponse
       | ControllersApiErrorResponse
+      | ControllersApiWarningResponse
       | string
     >({
       path: `/teamview/teams/${id}/members/${userId}/color`,
@@ -459,7 +436,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description Owner only. `active` approves a request or brings a removed member back (409 `team_full` when no seat is left); `declined` declines a request or removes a member. A member who left cannot be changed (403). Setting the current status changes nothing. Requires the `teamview` beta.
+   * @description Owner only. `active` approves a request or brings a removed member back (409 `team_full` when no seat is left); `declined` declines a request or removes a member. A member who left cannot be changed (403). Setting the current status changes nothing.
    *
    * @tags teamview, internal
    * @name TeamsMembersStatusCreate
@@ -477,8 +454,8 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ControllersApiSuccessNoData,
       | ServicesValidationErrorResponse
       | ControllersUnauthorizedResponse
-      | ControllersApiWarningResponse
       | ControllersApiErrorResponse
+      | ControllersApiWarningResponse
       | string
     >({
       path: `/teamview/teams/${id}/members/${userId}/status`,
@@ -490,7 +467,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description Sets the caller's share mode in one team they are an Active member of: `0` the trades they tick, `1` all closed trades, `2` all trades. Every switch moves the caller's share revision in the team; it answers only once the team's members got `team-policy` and the caller's sessions got `team-share-mode`. Not an Active member → 403 `not_active_member`. 409 `share_mode_conflict` when the caller's sharing in the team changed meanwhile: refetch the teams and retry once. Requires the `teamview` beta.
+   * @description Sets the caller's share mode in one team they are an Active member of: `0` the trades they tick, `1` all closed trades, `2` all trades. Every switch moves the caller's share revision in the team; it answers only once the team's members got `team-policy` and the caller's sessions got `team-share-mode`. Not an Active member → 403 `not_active_member`. 409 `share_mode_conflict` when the caller's sharing in the team changed meanwhile: refetch the teams and retry once.
    *
    * @tags teamview, internal
    * @name TeamsShareModeUpdate
@@ -516,7 +493,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description One page of the trades of the team's Active members (`me`: the caller's own) that overlap [`from`, `to`) ms: opened before `to`, and closed after `from` or still open. A window starting inside the last 7 days keeps every open trade; an older window leaves out trades opened more than 30 days before `from`, as `GET /trades/window-trades` does. Each member's own plan window limits their rows (a Free member's trades closed more than 31 days ago are never shown), whatever the caller's plan. A teammate's rows are only those their sharing in the team shows (`Trades I tick`: ticked trades; `All closed`: closed trades; `All`: every trade), with their team `note`; they carry percent, prices and times only. `net_profit`, `shared` and `share_updated_rev` are on the caller's own rows. On the novice plan `leverage` is 0, as on `GET /trades`. At most 20,000 trades are selected, the ones whose open time is nearest the window centre (`truncated` is true when more matched), and sent 5,000 per page ordered by (open_time, user_id, id). `cursor` asks the next page: send it with the same `from`, `to` and `user_id`; it is absent on the last page and expires after an hour (400 `invalid_cursor`). `useq` is each member's live-event watermark read before the first page, the same on every page. `user_id` reads one Active member (404 otherwise); `members` then holds that member alone. `to - from` is at most 3 years. Requires the `teamview` beta. Every row carries `coin`, TeamView's key across exchanges (Hyperliquid `ETHUSDC`, Kraken futures `ETHUSD` and Binance `ETHUSDT` are all `ETH`; `ETHBTC` stays `ETHBTC`; `GET /exchanges/markets` rows carry the same), and `spot` (true on a spot venue). `coin` and `spot` are the chart's (`coin` at most 40 characters; `spot` required with it): every row of that coin and market type carries `fills`, the trade's fills by time (`time` ms, `price`, `side` BUY or SELL; never a size), its first and last 500 when it has more, `[]` when it has none. Rows of other coins or the other market type, and every row when `coin` is absent, have no `fills`. One page carries at most 50,000 fills: past that every trade keeps only its first and last n (the same n for all, the newest rows a few more) and is marked `fills_trimmed: true` (the trade detail has them all). `team-trade` frames carry the trade's whole `fills` the same way (none on a deleted trade; absent during a deploy when the sending node predates fills: keep yours). Reads come from the recent-trades cache, built once per member and kept live; while another request builds a member's cache the read waits for it, and past 10 s answers 503 `teamview_cache_building` (retry).
+   * @description One page of the trades of the team's Active members (`me`: the caller's own) that overlap [`from`, `to`) ms: opened before `to`, and closed after `from` or still open. A window starting inside the last 7 days keeps every open trade; an older window leaves out trades opened more than 30 days before `from`, as `GET /trades/window-trades` does. Each member's own plan window limits their rows (a Free member's trades closed more than 31 days ago are never shown), whatever the caller's plan. A teammate's rows are only those their sharing in the team shows (`Trades I tick`: ticked trades; `All closed`: closed trades; `All`: every trade), with their team `note`; they carry percent, prices and times only. `net_profit`, `shared` and `share_updated_rev` are on the caller's own rows. On the novice plan `leverage` is 0, as on `GET /trades`. At most 20,000 trades are selected, the ones whose open time is nearest the window centre (`truncated` is true when more matched), and sent 5,000 per page ordered by (open_time, user_id, id). `cursor` asks the next page: send it with the same `from`, `to` and `user_id`; it is absent on the last page and expires after an hour (400 `invalid_cursor`). `useq` is each member's live-event watermark read before the first page, the same on every page. `user_id` reads one Active member (404 otherwise); `members` then holds that member alone. `to - from` is at most 3 years. Every row carries `coin`, TeamView's key across exchanges (Hyperliquid `ETHUSDC`, Kraken futures `ETHUSD` and Binance `ETHUSDT` are all `ETH`; `ETHBTC` stays `ETHBTC`; `GET /exchanges/markets` rows carry the same), and `spot` (true on a spot venue). `coin` and `spot` are the chart's (`coin` at most 40 characters; `spot` required with it): every row of that coin and market type carries `fills`, the trade's fills by time (`time` ms, `price`, `side` BUY or SELL; never a size), its first and last 500 when it has more, `[]` when it has none. Rows of other coins or the other market type, and every row when `coin` is absent, have no `fills`. One page carries at most 50,000 fills: past that every trade keeps only its first and last n (the same n for all, the newest rows a few more) and is marked `fills_trimmed: true` (the trade detail has them all). `team-trade` frames carry the trade's whole `fills` the same way (none on a deleted trade; absent during a deploy when the sending node predates fills: keep yours). Reads come from the recent-trades cache, built once per member and kept live; while another request builds a member's cache the read waits for it, and past 10 s answers 503 `teamview_cache_building` (retry).
    *
    * @tags teamview, internal
    * @name TeamsTradesDetail
@@ -552,8 +529,8 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ControllersApiSuccessServicesTeamviewTradesResponse,
       | ServicesValidationErrorResponse
       | ControllersUnauthorizedResponse
-      | ControllersApiWarningResponse
       | ControllersApiErrorResponse
+      | ControllersApiWarningResponse
       | string
     >({
       path: `/teamview/teams/${id}/trades`,
@@ -564,7 +541,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description One trade of an Active member of the team (`me`: one of the caller's), by the member's user id and the trade id, with its fills (time, price, side) and stored screener values (`trade_extra`, premium values 0 on the novice plan, omitted when none). A teammate's trade has no sizes or money: no `own`, no fill `qty`, no `net_profit`. The caller's own trade adds `own` (qty, volume, fees = commission, net profit) and each fill's `qty`. 404 when the member is not Active, or the trade is archived, deleted, older than the member's plan window or not shown to the caller by the member's sharing in the team. `share_rev` is the member's sharing revision the read used (0 for `me`). Requires the `teamview` beta.
+   * @description One trade of an Active member of the team (`me`: one of the caller's), by the member's user id and the trade id, with its fills (time, price, side) and stored screener values (`trade_extra`, premium values 0 on the novice plan, omitted when none). A teammate's trade has no sizes or money: no `own`, no fill `qty`, no `net_profit`. The caller's own trade adds `own` (qty, volume, fees = commission, net profit) and each fill's `qty`. 404 when the member is not Active, or the trade is archived, deleted, older than the member's plan window or not shown to the caller by the member's sharing in the team. `share_rev` is the member's sharing revision the read used (0 for `me`).
    *
    * @tags teamview, internal
    * @name TeamsTradesDetail2
@@ -579,8 +556,8 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ControllersApiSuccessServicesTeamviewTradeDetail,
       | ServicesValidationErrorResponse
       | ControllersUnauthorizedResponse
-      | ControllersApiWarningResponse
       | ControllersApiErrorResponse
+      | ControllersApiWarningResponse
       | string
     >({
       path: `/teamview/teams/${id}/trades/${userId}/${tradeId}`,
@@ -590,7 +567,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description The TraderView watchlist of every Active member of the team (`me`: the caller's own), owner first: `[{user_id, rev, watches}]`, members without watches included (`watches: []`, `rev` 0 when they never watched), so a list emptied while you were away still replaces the one you hold. Apply a list only over an older `rev` of that member; `team-watch` events carry the same shape. Reread on `team-watch-ready`, `team-resync` and `team-members`. Same access as the team trades read: the owner and Active members (403 otherwise); an admin holding `teamview:view_any` reads it as a hidden viewer. Requires the `teamview` beta.
+   * @description The TraderView watchlist of every Active member of the team (`me`: the caller's own), owner first: `[{user_id, rev, watches}]`, members without watches included (`watches: []`, `rev` 0 when they never watched), so a list emptied while you were away still replaces the one you hold. Apply a list only over an older `rev` of that member; `team-watch` events carry the same shape. Reread on `team-watch-ready`, `team-resync` and `team-members`. Same access as the team trades read: the owner and Active members (403 otherwise); an admin holding `teamview:view_any` reads it as a hidden viewer.
    *
    * @tags teamview, internal
    * @name TeamsWatchesDetail
@@ -610,7 +587,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description The caller's own share state of one trade, as `PUT /teamview/trades/{trade_id}/share` answers it, whatever the journal's saved filters. A trade without a tick or note answers `shared` false, `note` "" and `updated_rev` 0. Not the caller's trade → 404 `trade_not_found`. Requires the `teamview` beta.
+   * @description The caller's own share state of one trade, as `PUT /teamview/trades/{trade_id}/share` answers it, whatever the journal's saved filters. A trade without a tick or note answers `shared` false, `note` "" and `updated_rev` 0. Not the caller's trade → 404 `trade_not_found`.
    *
    * @tags teamview, internal
    * @name TradesShareDetail
@@ -634,7 +611,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description Sets the team tick of one of the caller's trades. A ticked trade shows in the caller's teams set to show ticked trades. An untick answers only once every such team was cut: their members get `team-policy` (with `trade_id` where the team showed the trade) and drop the trade. The caller's sessions get `trade-share`. Not the caller's trade → 404 `trade_not_found`. Requires the `teamview` beta.
+   * @description Sets the team tick of one of the caller's trades. A ticked trade shows in the caller's teams set to show ticked trades. An untick answers only once every such team was cut: their members get `team-policy` (with `trade_id` where the team showed the trade) and drop the trade. The caller's sessions get `trade-share`. Not the caller's trade → 404 `trade_not_found`.
    *
    * @tags teamview, internal
    * @name TradesShareUpdate
@@ -647,9 +624,9 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ControllersApiSuccessServicesTeamviewTradeShare,
       | ServicesValidationErrorResponse
       | ControllersUnauthorizedResponse
+      | ControllersApiErrorResponse
       | ControllersApiWarningResponse
       | string
-      | ControllersApiErrorResponse
     >({
       path: `/teamview/trades/${tradeId}/share`,
       method: "PUT",
@@ -660,7 +637,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description Sets the team note of one of the caller's trades; the tick stays. Surrounding spaces are trimmed and an empty note clears it. More than 500 characters (code points) → 400 `note_too_long`. Teammates who see the trade see the note. The caller's sessions get `trade-share`. Not the caller's trade → 404 `trade_not_found`. Requires the `teamview` beta.
+   * @description Sets the team note of one of the caller's trades; the tick stays. Surrounding spaces are trimmed and an empty note clears it. More than 500 characters (code points) → 400 `note_too_long`. Teammates who see the trade see the note. The caller's sessions get `trade-share`. Not the caller's trade → 404 `trade_not_found`.
    *
    * @tags teamview, internal
    * @name TradesTeamNoteUpdate
@@ -671,7 +648,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
   tradesTeamNoteUpdate = (tradeId: number, payload: DtoTeamviewTradeNoteForm, params: RequestParams = {}) =>
     this.request<
       ControllersApiSuccessServicesTeamviewTradeShare,
-      ControllersApiWarningResponse | ControllersUnauthorizedResponse | string | ControllersApiErrorResponse
+      ControllersApiWarningResponse | ControllersUnauthorizedResponse | ControllersApiErrorResponse | string
     >({
       path: `/teamview/trades/${tradeId}/team-note`,
       method: "PUT",
@@ -682,7 +659,7 @@ export class Teamview<SecurityDataType = unknown> extends HttpClient<SecurityDat
       ...params,
     });
   /**
-   * @description Registers which team one browser tab watches, so the team's live events (`team-*`, see `GET /teamview/sse-events`) reach the caller's SSE stream. Send it when the tab's team changes and every 60 s as a heartbeat: a watch expires 150 s after its last call. `team_id` is a team id (the caller must be an Active member: 403 otherwise, 404 for no such team), `"me"` (the caller's own trades, the solo view) or null (the tab watches nothing). The stream then sends `team-watch-ready {tab_id, team_id}` once the watch is live where the stream is served: read the first snapshot after it (or after 3 s without it). Requires the `teamview` beta.
+   * @description Registers which team one browser tab watches, so the team's live events (`team-*`, see `GET /teamview/sse-events`) reach the caller's SSE stream. Send it when the tab's team changes and every 60 s as a heartbeat: a watch expires 150 s after its last call. `team_id` is a team id (the caller must be an Active member: 403 otherwise, 404 for no such team), `"me"` (the caller's own trades, the solo view) or null (the tab watches nothing). The stream then sends `team-watch-ready {tab_id, team_id}` once the watch is live where the stream is served: read the first snapshot after it (or after 3 s without it).
    *
    * @tags teamview, internal
    * @name WatchUpdate

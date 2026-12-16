@@ -3273,12 +3273,12 @@ export declare enum ServicesTagCategoryScope {
     TagCategoryScopeNote = 2
 }
 export declare enum ServicesTagColumn {
-    TagColumnEntryReason = 1,
-    TagColumnExitReason = 2,
-    TagColumnConclusion = 3,
     TagColumnAny = 0,
     TagCategoryCustomMin = 10,
-    TagCategoryCustomMax = 127
+    TagCategoryCustomMax = 127,
+    TagColumnEntryReason = 1,
+    TagColumnExitReason = 2,
+    TagColumnConclusion = 3
 }
 export interface ServicesTagFilterGroup {
     column?: number;

@@ -68,7 +68,7 @@ export class Team<SecurityDataType = unknown> extends HttpClient<SecurityDataTyp
   ) =>
     this.request<
       ControllersApiSuccessServicesTeamWithStatsAndMember,
-      ControllersUnauthorizedResponse | ControllersApiWarningResponse | string | ControllersApiErrorResponse
+      ControllersUnauthorizedResponse | string | ControllersApiErrorResponse
     >({
       path: `/team/${id}`,
       method: "GET",
@@ -207,7 +207,7 @@ export class Team<SecurityDataType = unknown> extends HttpClient<SecurityDataTyp
   ) =>
     this.request<
       ServicesPaginationResponseArrayServicesTeamMember,
-      ControllersUnauthorizedResponse | ControllersApiWarningResponse | string | ControllersApiErrorResponse
+      ControllersUnauthorizedResponse | string | ControllersApiErrorResponse
     >({
       path: `/team/${id}/members`,
       method: "GET",

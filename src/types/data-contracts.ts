@@ -5423,7 +5423,11 @@ export interface ServicesPublicProfileLayout {
   /**
    * See services.WidgetPreviewResponse — same contract. Public profile
    * widgets are rendered by the same chart components, so they need the
-   * same time-axis hint.
+   * same time-axis hint. On the public stats path a private hour (or
+   * capped minute) series reports "step" (EffectiveGroupByStep): its
+   * buckets — top level, or inside each asset for balance by asset — are
+   * completed hours keyed 000001..N, oldest first, with no timestamp left
+   * in any field. Day and coarser buckets keep their dates.
    */
   effectiveGroupBy?: string;
   errors?: string[];
@@ -5981,12 +5985,12 @@ export enum ServicesTagCategoryScope {
 
 /** @format int32 */
 export enum ServicesTagColumn {
-  TagColumnEntryReason = 1,
-  TagColumnExitReason = 2,
-  TagColumnConclusion = 3,
   TagColumnAny = 0,
   TagCategoryCustomMin = 10,
   TagCategoryCustomMax = 127,
+  TagColumnEntryReason = 1,
+  TagColumnExitReason = 2,
+  TagColumnConclusion = 3,
 }
 
 export interface ServicesTagFilterGroup {
@@ -6868,9 +6872,8 @@ export interface ServicesTrade {
    * TeamShared, TeamShareRev and TeamNote are the trade's TeamView share
    * row: the team tick (shown to every team of the owner on "Trades I
    * tick"), the row's updated_rev and the team note. Set only on the
-   * owner's own journal list (GET /trades; one trade: GET /trades?id=)
-   * for a teamview beta account; a trade without a row reads false, 0
-   * and "". The owner's trade SSE event of a new trade carries them too
+   * owner's own journal list (GET /trades; one trade: GET /trades?id=);
+   * a trade without a row reads false, 0 and "". The owner's trade SSE event of a new trade carries them too
    * (TeamShareLoaded). Absent everywhere else, trade-update included
    * (trade-share carries the changes live, with the same rev).
    */
@@ -7295,9 +7298,8 @@ export interface ServicesTradeSSEPayload {
    * TeamShared, TeamShareRev and TeamNote are the trade's TeamView share
    * row: the team tick (shown to every team of the owner on "Trades I
    * tick"), the row's updated_rev and the team note. Set only on the
-   * owner's own journal list (GET /trades; one trade: GET /trades?id=)
-   * for a teamview beta account; a trade without a row reads false, 0
-   * and "". The owner's trade SSE event of a new trade carries them too
+   * owner's own journal list (GET /trades; one trade: GET /trades?id=);
+   * a trade without a row reads false, 0 and "". The owner's trade SSE event of a new trade carries them too
    * (TeamShareLoaded). Absent everywhere else, trade-update included
    * (trade-share carries the changes live, with the same rev).
    */
